@@ -315,7 +315,7 @@ export function EventRow({ entry, ctx }: { readonly entry: EventEntry; readonly 
     default:
       return (
         <EventLine className="text-fg-tertiary">
-          Something happened here that this version of OpenBot can't show.
+          Something happened here that this version of Tern can't show.
         </EventLine>
       )
   }
@@ -339,7 +339,7 @@ export function UnknownRow({ entry }: { readonly entry: UnknownEntry }): ReactNo
   return (
     <div className="flex justify-start py-1" data-unknown={entry.originalTag}>
       <div className="max-w-[min(80%,560px)] rounded-bubble border-[0.5px] border-dashed border-line px-3 py-[7px] text-base text-fg-secondary">
-        This message can't be shown in this version of OpenBot. Update OpenBot to see it.
+        This message can't be shown in this version of Tern. Update Tern to see it.
       </div>
     </div>
   )

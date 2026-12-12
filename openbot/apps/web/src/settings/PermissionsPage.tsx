@@ -108,7 +108,7 @@ export function PermissionsPage(): ReactNode {
         >
           {AUTONOMY_CHOICES.map((c) => (
             <li key={c.value}>
-              <span className="text-fg">{c.label}</span> — {c.hint}
+              <span className="text-fg">{c.label}</span> · {c.hint}
             </li>
           ))}
         </ul>

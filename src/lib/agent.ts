@@ -1,4 +1,20 @@
-export type Line = { role: 'user' | 'assistant'; content: string }
+export type Bill = { cents: number; people: number }
+export function parseBill(message: string, previous?: Bill): Bill | undefined {
+  const follow =
+    /^(?:what about|how about|make it|try)\s+([1-9][0-9]{0,3})(?:\s+(?:people|ways|friends))?[.?!]?$/i.exec(
+      message,
+    )
+  if (previous && follow) return { cents: previous.cents, people: Number(follow[1]) }
+  const match =
+    /^split\s+(?:(?:a\$|aud\s*\$?|\$)\s*)?((?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]{1,2})?)\s+(?:(?:between|among|by|for|with|into)\s+)?([1-9][0-9]{0,3})(?:\s+(?:people|ways|friends|parts))?[.?!]?$/i.exec(
+      message,
+    )
+  if (!match) return
+  const [whole, fraction = ''] = match[1].replaceAll(',', '').split('.')
+  const cents = Number(whole) * 100 + Number(fraction.padEnd(2, '0'))
+  if (cents > 0 && cents < 1e10) return { cents, people: Number(match[2]) }
+}
+export type Line = { bill?: Bill; role: 'user' | 'assistant'; content: string }
 export type Thread = {
   id: string
   title: string
@@ -17,12 +33,11 @@ export async function ask(lines: Line[], signal: AbortSignal) {
       dateStyle: 'full',
       timeStyle: 'long',
     }).format(new Date())
-  if (/^split /i.test(message)) {
-    const [amount, people] = message.match(/[0-9.]+/g)?.map(Number) || []
-    if (!(amount > 0 && amount < 1e8 && Number.isInteger(people) && people >= 1 && people < 10000))
-      return 'Try “Split $84.50 between 3 people”.'
-    const cents = Math.round(amount * 100),
-      each = Math.floor(cents / people),
+  const bill = parseBill(message, lines.at(-2)?.bill)
+  if (bill || /^split\b/i.test(message)) {
+    if (!bill) return 'Try “Split $84.50 between 3 people”.'
+    const { cents, people } = bill
+    const each = Math.floor(cents / people),
       extra = cents % people
     const money = (n: number) => 'A$' + (n / 100).toFixed(2)
     return extra

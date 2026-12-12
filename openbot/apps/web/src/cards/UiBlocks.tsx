@@ -259,7 +259,7 @@ export function UiBlockView({
     default:
       return (
         <p className="text-sm text-fg-secondary" data-ui-block="unknown">
-          Can't show this part in this version of OpenBot.
+          Can't show this part in this version of Tern.
         </p>
       )
   }

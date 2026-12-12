@@ -75,7 +75,7 @@ function UpdateApp({
       <SettingsCard testId="slack-update">
         <SettingsRow
           title={`Bots can't ${cant.join(" or ")} yet`}
-          description={`Your app is missing ${missing.join(", ")}. Copy the manifest, paste it over the one on the app's App Manifest page, Save, and reinstall the app when Slack asks. OpenBot notices on its own; if Slack shows a new User OAuth Token, disconnect and connect again with it.`}
+          description={`Your app is missing ${missing.join(", ")}. Copy the manifest, paste it over the one on the app's App Manifest page, Save, and reinstall the app when Slack asks. Tern notices on its own; if Slack shows a new User OAuth Token, disconnect and connect again with it.`}
           wide
           control={<ManifestButtons status={status} />}
         >
@@ -142,7 +142,7 @@ function Connect(): ReactNode {
       <SettingsCard testId="slack-connect">
         <SettingsRow
           title="1. Create the app"
-          description="Opens Slack with OpenBot's app filled in. Pick your workspace, then Next and Create."
+          description="Opens Slack with Tern's app filled in. Pick your workspace, then Next and Create."
           control={
             <PillButton
               variant="secondary"
@@ -191,7 +191,7 @@ function Connect(): ReactNode {
         <RowDivider />
         <SettingsRow
           title="Connect"
-          description="OpenBot checks the tokens with Slack and keeps them on this server."
+          description="Tern checks the tokens with Slack and keeps them on this server."
           control={
             <PillButton
               variant="primary"
@@ -319,7 +319,7 @@ function Connected({ status }: { readonly status: SlackStatus }): ReactNode {
       <ConfirmDialog
         open={confirming}
         title="Disconnect Slack?"
-        body="Bots can no longer read Slack, Slack routines stop, and drafts can't be sent. OpenBot forgets the tokens; to remove the app from Slack too, uninstall it there."
+        body="Bots can no longer read Slack, Slack routines stop, and drafts can't be sent. Tern forgets the tokens; to remove the app from Slack too, uninstall it there."
         confirmLabel="Disconnect"
         danger
         pending={disconnect.pending}
@@ -361,7 +361,7 @@ function SendToOpenBot({ status }: { readonly status: SlackStatus }): ReactNode 
         <RowDivider />
         <SettingsRow
           title="When you mention @OpenBot"
-          description="A message you write that mentions @OpenBot (pick it from Slack's suggestions) goes there too, like Send to OpenBot: “@OpenBot remind me of this tomorrow”."
+          description="A message you write that mentions @OpenBot (pick it from Slack's suggestions) goes there too, like Send to Tern: “@OpenBot remind me of this tomorrow”."
           control={
             <Switch
               checked={settings.slackMentions}

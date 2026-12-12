@@ -79,7 +79,7 @@ export function Home(): ReactNode {
         run,
       )
     else
-      Alert.alert("OpenBot", undefined, [
+      Alert.alert("Tern", undefined, [
         { text: actions[0], onPress: () => run(0) },
         { text: actions[1], onPress: () => run(1) },
         { text: actions[2], onPress: () => run(2) },
@@ -160,7 +160,7 @@ export function Home(): ReactNode {
             )}
             {!roster.loaded && (
               <Text style={[styles.empty, { color: theme.fgTertiary }]}>
-                {connection.status === "offline" ? "Can't reach OpenBot. Retrying…" : "Connecting…"}
+                {connection.status === "offline" ? "Can't reach Tern. Retrying…" : "Connecting…"}
               </Text>
             )}
           </>

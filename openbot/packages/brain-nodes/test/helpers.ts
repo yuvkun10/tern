@@ -41,7 +41,7 @@ import { Context, Deferred, Effect, Layer, Scope, Stream } from "effect"
 import { HttpRouter, HttpServer } from "effect/http"
 import type { Rpc, RpcGroup } from "effect/rpc"
 import * as Socket from "effect/socket/Socket"
-import { mkdtempSync, rmSync } from "node:fs"
+import { mkdtempSync, realpathSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import {
@@ -63,7 +63,7 @@ export const run = <A, E>(effect: Effect.Effect<A, E, Scope.Scope>): Promise<A> 
   Effect.runPromise(Effect.scoped(effect))
 
 export const tempDir = (): { readonly path: string; readonly cleanup: () => void } => {
-  const path = mkdtempSync(join(tmpdir(), "brain-nodes-"))
+  const path = realpathSync(mkdtempSync(join(tmpdir(), "brain-nodes-")))
   return { path, cleanup: () => rmSync(path, { recursive: true, force: true }) }
 }
 

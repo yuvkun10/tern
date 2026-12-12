@@ -12,10 +12,10 @@ const BYTES_PER_MB = 1024 * 1024
 const megabytes = (bytes: number | undefined) => Math.round((bytes ?? 0) / BYTES_PER_MB)
 
 const describeStatus = (status: SttStatus): string => {
-  const privacy = `Speech is transcribed on this OpenBot by ${status.model}; recordings never leave it.`
+  const privacy = `Speech is transcribed on this Tern by ${status.model}; recordings never leave it.`
   switch (status.state) {
     case "unsupported":
-      return "Voice input needs OpenBot running on macOS or Linux (x64 or ARM)."
+      return "Voice input needs Tern running on macOS or Linux (x64 or ARM)."
     case "absent":
       return `Dictate messages with the microphone button in the message box. ${privacy} Turning it on downloads about ${megabytes(status.downloadBytes)} MB once.`
     case "installing": {
@@ -81,7 +81,7 @@ export function VoiceInputRow(): ReactNode {
     >
       {current?.state === "ready" && !microphoneAvailable() && (
         <p className="pt-2 text-sm text-fg-secondary">
-          This browser can't use a microphone here: open OpenBot over https or on this computer's own address.
+          This browser can't use a microphone here: open Tern over https or on this computer's own address.
         </p>
       )}
       {(status.error ?? install.error ?? remove.error) && (
@@ -93,10 +93,10 @@ export function VoiceInputRow(): ReactNode {
 
 const describeCalls = (status: VoiceCallStatus, inputReady: boolean): string => {
   const how =
-    "Talk with a Bot: the call button in its chat. The Bot itself answers; your voice is heard and spoken on this OpenBot (Parakeet, Kokoro) and never leaves it."
+    "Talk with a Bot: the call button in its chat. The Bot itself answers; your voice is heard and spoken on this Tern (Parakeet, Kokoro) and never leaves it."
   switch (status.state) {
     case "unsupported":
-      return "Voice calls need OpenBot running on Linux (x64) or a Mac with Apple silicon."
+      return "Voice calls need Tern running on Linux (x64) or a Mac with Apple silicon."
     case "absent":
       return `${how} Turning it on downloads about ${megabytes(status.downloadBytes)} MB once.${inputReady ? "" : " It needs voice input on too."}`
     case "installing": {

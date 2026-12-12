@@ -634,7 +634,7 @@ function OwnerMenu(): ReactNode {
       </MenuItem>
       <MenuSeparator />
       <MenuItem icon={Info} onSelect={() => settingsDialog.show("updates")}>
-        About OpenBot{owner?.version ? ` ${owner.version}` : ""}
+        About Tern{owner?.version ? ` ${owner.version}` : ""}
       </MenuItem>
     </Menu>
   )
@@ -940,7 +940,7 @@ function OpenBotUpdateButton(): ReactNode {
         onClick={() => settingsDialog.show("updates")}
         data-testid="openbot-update"
       >
-        {value.state === "installing" ? "Updating OpenBot…" : "Update OpenBot"}
+        {value.state === "installing" ? "Updating Tern…" : "Update Tern"}
       </PillButton>
     </div>
   )

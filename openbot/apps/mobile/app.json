@@ -1,18 +1,22 @@
 {
   "expo": {
-    "name": "OpenBot",
-    "slug": "openbot",
-    "scheme": "openbot",
+    "name": "Tern",
+    "slug": "tern",
+    "scheme": [
+      "tern",
+      "openbot"
+    ],
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "icon": "./assets/icon.png",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.leka74.openbot"
+      "bundleIdentifier": "me.yuvkun.tern.bot",
+      "deploymentTarget": "27.0"
     },
     "android": {
-      "package": "com.leka74.openbot"
+      "package": "me.yuvkun.tern.bot"
     },
     "web": {
       "bundler": "metro",
@@ -24,13 +28,13 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "OpenBot uses the camera to scan the code that connects the app to your OpenBot."
+          "cameraPermission": "Tern uses the camera to scan the code that connects the app to your Tern."
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "OpenBot lets you send photos to your Bots."
+          "photosPermission": "Tern lets you send photos to your Bots."
         }
       ],
       "expo-image",

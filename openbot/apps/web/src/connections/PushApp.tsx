@@ -95,8 +95,8 @@ export function PushConnected({
           title="Not while I'm at my computer"
           description={
             quiet && status.atComputer === true
-              ? "Paused now: you're using a computer with the OpenBot desktop app, so notifications show there."
-              : `While you're using a computer with the OpenBot desktop app, notifications show there and not on your ${device} too. They come back a couple of minutes after you step away.`
+              ? "Paused now: you're using a computer with the Tern desktop app, so notifications show there."
+              : `While you're using a computer with the Tern desktop app, notifications show there and not on your ${device} too. They come back a couple of minutes after you step away.`
           }
           control={
             <Switch
@@ -128,7 +128,7 @@ export function PushConnected({
         <RowDivider />
         <SettingsRow
           title="Disconnect"
-          description={`OpenBot stops sending to ${name} and forgets the ${what}.`}
+          description={`Tern stops sending to ${name} and forgets the ${what}.`}
           control={
             <PillButton variant="secondary" size="md" onClick={() => setConfirming(true)}>
               Disconnect
@@ -139,7 +139,7 @@ export function PushConnected({
       <ConfirmDialog
         open={confirming}
         title={`Disconnect ${name}?`}
-        body={`Your ${device} stops getting OpenBot's notifications. ${leftBehind}`}
+        body={`Your ${device} stops getting Tern's notifications. ${leftBehind}`}
         confirmLabel="Disconnect"
         danger
         pending={disconnect.pending}

@@ -28,7 +28,7 @@ export const authorLabel = (roster: RosterView, hit: SearchHit): string =>
     ? "You"
     : hit.author.kind === "bot"
       ? (roster.botById(hit.author.botId)?.name ?? "A Bot")
-      : "OpenBot"
+      : "Tern"
 
 const KIND_LABEL: Partial<Record<SearchHit["kind"], string>> = {
   card: "Card",

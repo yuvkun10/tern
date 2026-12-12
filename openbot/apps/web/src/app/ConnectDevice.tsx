@@ -25,7 +25,7 @@ export function ConnectDeviceDialog({
         body: JSON.stringify({ code }),
       })
       const body = (await res.json().catch(() => ({}))) as { error?: string }
-      if (!res.ok) throw new Error(body.error ?? `OpenBot answered ${res.status}`)
+      if (!res.ok) throw new Error(body.error ?? `Tern answered ${res.status}`)
       toast({ title: "The desktop app is connected. You can go back to it." })
       onClose()
     } catch (e) {
@@ -37,10 +37,10 @@ export function ConnectDeviceDialog({
   return (
     <ConfirmDialog
       open
-      title="Allow the OpenBot app on this computer?"
+      title="Allow the Tern app on this computer?"
       body={
         <>
-          It will open OpenBot and show your notifications. Allow it only if the app shows this code:{" "}
+          It will open Tern and show your notifications. Allow it only if the app shows this code:{" "}
           <span className="font-mono font-semibold tracking-wider text-fg">{code}</span>
         </>
       }

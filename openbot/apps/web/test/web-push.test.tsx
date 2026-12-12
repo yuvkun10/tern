@@ -1,6 +1,6 @@
 // "Notifications on this device" (Settings › General) with push (app/webPush.ts): the row's states (no
 // push in this browser: in-page, an iPhone outside the Home Screen, off, on, on with only the in-page
-// ones), and a subscription the browser already has is given to the brain again when OpenBot starts.
+// ones), and a subscription the browser already has is given to the brain again when Tern starts.
 import { afterEach, describe, expect, test } from "bun:test"
 import { renderToStaticMarkup } from "react-dom/server"
 import { notificationsEnabled } from "../src/app/notifications.ts"
@@ -52,12 +52,12 @@ afterEach(() => {
 })
 
 describe("Notifications on this device, with push", () => {
-  test("an iPhone outside the Home Screen is told to add OpenBot there", () => {
+  test("an iPhone outside the Home Screen is told to add Tern there", () => {
     browser({ userAgent: IPHONE, push: false })
     expect(pushSupport()).toBe("home-screen")
     const html = renderToStaticMarkup(<NotificationsRow />)
-    expect(html).toContain("add OpenBot to your Home Screen first")
-    expect(html).toContain("even when OpenBot is closed")
+    expect(html).toContain("add Tern to your Home Screen first")
+    expect(html).toContain("even when Tern is closed")
     expect(html).toMatch(/role="switch"[^>]* disabled=""/)
   })
 
@@ -65,8 +65,8 @@ describe("Notifications on this device, with push", () => {
     browser({ userAgent: CHROME, push: false })
     expect(pushSupport()).toBe("unsupported")
     const html = renderToStaticMarkup(<NotificationsRow />)
-    expect(html).toContain("while OpenBot is open in this browser")
-    expect(html).not.toContain("even when OpenBot is closed")
+    expect(html).toContain("while Tern is open in this browser")
+    expect(html).not.toContain("even when Tern is closed")
   })
 
   test("off, then on once the browser's subscription is given to the brain again", async () => {
@@ -85,7 +85,7 @@ describe("Notifications on this device, with push", () => {
     expect(posted).toEqual([])
     const off = renderToStaticMarkup(<NotificationsRow />)
     expect(off).toContain('aria-checked="false"')
-    expect(off).toContain("even when OpenBot is closed")
+    expect(off).toContain("even when Tern is closed")
     expect(off).not.toMatch(/role="switch"[^>]* disabled=""/)
 
     browser({ userAgent: IPHONE, push: true, subscription: { endpoint: "https://web.push.apple.com/abc" } })

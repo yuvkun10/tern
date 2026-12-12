@@ -33,7 +33,7 @@ export default function Web(): ReactNode {
     <View style={{ flex: 1, backgroundColor: theme.bg }}>
       <Stack.Screen
         options={{
-          title: title ?? "OpenBot",
+          title: title ?? "Tern",
           headerStyle: { backgroundColor: theme.bg },
           headerTitleStyle: { color: theme.fg },
           headerShadowVisible: false,

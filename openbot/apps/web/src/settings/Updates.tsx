@@ -74,11 +74,11 @@ export function UpdatesCard(): ReactNode {
               <Spinner size={14} /> Updating to {value.latest?.version ?? "the new release"}
             </span>
           }
-          description={`${value.step ?? "Working…"} Running work gets time to finish; OpenBot restarts by itself and this page comes back.`}
+          description={`${value.step ?? "Working…"} Running work gets time to finish; Tern restarts by itself and this page comes back.`}
         />
       ) : available ? (
         <SettingsRow
-          title={`OpenBot ${value.latest!.version} is available`}
+          title={`Tern ${value.latest!.version} is available`}
           description={
             value.behind === undefined
               ? `Released ${ago(value.latest!.publishedAt)}.`
@@ -122,7 +122,7 @@ export function UpdatesCard(): ReactNode {
           )}
           {!value.canInstall && (
             <p className="text-sm text-fg-tertiary">
-              This OpenBot runs from a clone, not from releases: update it with <code>git pull</code>.
+              This Tern runs from a clone, not from releases: update it with <code>git pull</code>.
             </p>
           )}
         </SettingsRow>

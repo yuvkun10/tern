@@ -106,7 +106,7 @@ export function CardView(props: CardViewProps): ReactNode {
 export function UnknownCard({ className }: { readonly className?: string | undefined }): ReactNode {
   return (
     <Card className={cn("text-fg-secondary", className)}>
-      <p className="text-base">This card can't be shown in this version of OpenBot. Update OpenBot to see it.</p>
+      <p className="text-base">This card can't be shown in this version of Tern. Update Tern to see it.</p>
     </Card>
   )
 }
@@ -741,7 +741,7 @@ function SecretCard({
         <Icon icon={ShieldCheck} size="sm" />
         {status === "resolved"
           ? "Saved securely and kept private"
-          : "Never stored by OpenBot and never shown to other Bots."}
+          : "Never stored by Tern and never shown to other Bots."}
       </p>
     </Card>
   )

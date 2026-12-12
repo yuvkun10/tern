@@ -40,7 +40,7 @@ const checkResult = (state: DesktopUpdateState | undefined): string => {
   if (updateReady(state)) return "A new version is ready: restart with the button in the sidebar."
   if (state.status === "downloading") return "A new version is downloading."
   if (state.status === "error") return `Couldn't check for updates: ${state.message}`
-  return "OpenBot is up to date."
+  return "Tern is up to date."
 }
 
 /** In the desktop app: its version, and a check for updates (it also checks by itself). */
@@ -58,7 +58,7 @@ function RunningApp({ version }: { readonly version: string }): ReactNode {
       title="Desktop app"
       description={
         update.supported
-          ? `Version ${version}. It updates itself from this OpenBot, and keeps running when you close its window so notifications keep coming.`
+          ? `Version ${version}. It updates itself from this Tern, and keeps running when you close its window so notifications keep coming.`
           : `Version ${version}. Install it once more (below) to get automatic updates from now on.`
       }
       wide
@@ -100,7 +100,7 @@ function DownloadApp(): ReactNode {
   return (
     <SettingsRow
       title="Desktop app"
-      description="OpenBot in its own window, with notifications on your computer. It keeps running when you close the window, and updates itself."
+      description="Tern in its own window, with notifications on your computer. It keeps running when you close the window, and updates itself."
       wide
       control={
         // an attachment: the page stays where it is
@@ -139,7 +139,7 @@ function DownloadApp(): ReactNode {
         {target.startsWith("darwin") && (
           <span>
             Downloaded with the browser, macOS asks once before the first start: open System Settings › Privacy &amp;
-            Security and click Open Anyway next to OpenBot.
+            Security and click Open Anyway next to Tern.
           </span>
         )}
       </div>
@@ -152,7 +152,7 @@ export const bookmarkletCode = (origin: string): string =>
   `javascript:(()=>{const q=new URLSearchParams({url:location.href,title:document.title});const s=String(getSelection()||'').trim();if(s)q.set('text',s);open(${JSON.stringify(`${origin}/#/quick-send?`)}+q,'openbot-quick-send','popup,width=660,height=460')})()`
 
 const MANUAL_SHORTCUT = [
-  "Open Shortcuts and make a new Shortcut named Send to OpenBot.",
+  "Open Shortcuts and make a new Shortcut named Send to Tern.",
   "In its details (ⓘ), turn on Show in Share Sheet and Use as Quick Action › Services Menu; receive Text and URLs.",
   "Add URL Encode (input: Shortcut Input), then Open URLs with openbot://send?text= followed by the URL Encoded Text.",
 ]
@@ -188,7 +188,7 @@ export function QuickSendRow(): ReactNode {
       description={
         bridge === undefined
           ? "Send the page you're on to a Bot from any browser: drag the button below to your bookmarks bar, then click it on a page (select text first to send that too)."
-          : `Press ${info?.shortcut ?? "the shortcut"} anywhere to send what you're looking at to a Bot: the page open in your browser, something you just copied, or a screenshot.${mac ? " OpenBot asks once to read each browser's page." : ""}`
+          : `Press ${info?.shortcut ?? "the shortcut"} anywhere to send what you're looking at to a Bot: the page open in your browser, something you just copied, or a screenshot.${mac ? " Tern asks once to read each browser's page." : ""}`
       }
       wide
       control={
@@ -208,8 +208,8 @@ export function QuickSendRow(): ReactNode {
       <div className="flex flex-col gap-2 pt-2 text-sm text-fg-secondary">
         {shortcut.state === "done" && (
           <span>
-            Click Add Shortcut in the window that opened. Then use Share › Send to OpenBot, or select text and
-            right-click › Services › Send to OpenBot.
+            Click Add Shortcut in the window that opened. Then use Share › Send to Tern, or select text and
+            right-click › Services › Send to Tern.
           </span>
         )}
         {shortcut.state === "error" && (
@@ -224,7 +224,7 @@ export function QuickSendRow(): ReactNode {
         )}
         {bridge !== undefined && info !== undefined && (info.platform === "linux" || !info.registered) && (
           <span>
-            {info.registered ? "Or bind" : "Your desktop didn't let OpenBot add the shortcut: bind"} a key to{" "}
+            {info.registered ? "Or bind" : "Your desktop didn't let Tern add the shortcut: bind"} a key to{" "}
             <code className="font-mono text-fg">openbot-desktop --quick-send</code>
             {info.platform === "linux" ? (
               <>
@@ -251,7 +251,7 @@ export function QuickSendRow(): ReactNode {
             draggable
             data-testid="quick-send-bookmarklet"
           >
-            Send to OpenBot
+            Send to Tern
           </a>
           <span>drag it to your bookmarks bar.</span>
         </span>
@@ -261,7 +261,7 @@ export function QuickSendRow(): ReactNode {
 }
 
 const BLOCKED =
-  "This browser blocked notifications for OpenBot. Allow them in its site settings, then turn this on again."
+  "This browser blocked notifications for Tern. Allow them in its site settings, then turn this on again."
 
 /** In the desktop app its own notifications; in a browser that has push the brain's pushes; otherwise in-page. */
 export function NotificationsRow(): ReactNode {
@@ -280,7 +280,7 @@ function InPageRow(): ReactNode {
       description={
         inApp
           ? "Show your Bots' updates as notifications on this computer: when they finish, need you or write to you."
-          : "Show your Bots' updates as notifications while OpenBot is open in this browser. The desktop app shows them even when its window is closed."
+          : "Show your Bots' updates as notifications while Tern is open in this browser. The desktop app shows them even when its window is closed."
       }
       control={
         <Switch
@@ -323,7 +323,7 @@ function PushRow(): ReactNode {
     if (!(await setNotificationsEnabled(true))) return setProblem(BLOCKED)
     await enablePush().catch((error: unknown) =>
       setProblem(
-        `Couldn't turn on notifications with OpenBot closed (${error instanceof Error ? error.message : String(error)}). They still show while it's open.`,
+        `Couldn't turn on notifications with Tern closed (${error instanceof Error ? error.message : String(error)}). They still show while it's open.`,
       ),
     )
   }
@@ -343,7 +343,7 @@ function PushRow(): ReactNode {
   return (
     <SettingsRow
       title="Notifications on this device"
-      description="Get your Bots' updates here even when OpenBot is closed: when they finish, need you or write to you. None arrive while you're using the desktop app."
+      description="Get your Bots' updates here even when Tern is closed: when they finish, need you or write to you. None arrive while you're using the desktop app."
       control={
         <Switch
           checked={subscribed || enabled}
@@ -355,7 +355,7 @@ function PushRow(): ReactNode {
     >
       {!pushHere() && (
         <p className="pt-2 text-sm text-fg-secondary" data-testid="push-home-screen">
-          On iPhone, add OpenBot to your Home Screen first: tap Share, then Add to Home Screen, and open it from there.
+          On iPhone, add Tern to your Home Screen first: tap Share, then Add to Home Screen, and open it from there.
         </p>
       )}
       {problem !== undefined && <p className="pt-2 text-sm text-warn-fg">{problem}</p>}

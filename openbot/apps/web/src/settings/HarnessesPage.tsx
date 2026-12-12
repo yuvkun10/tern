@@ -41,7 +41,7 @@ export function HarnessesPage({ focus }: { readonly focus?: string }): ReactNode
     <div className="flex flex-col">
       <PageHeader
         title="Harnesses"
-        description="Each Bot thinks with one of these. OpenBot reuses the logins already on the machine where the harness runs, so you can mix subscriptions and accounts."
+        description="Each Bot thinks with one of these. Tern reuses the logins already on the machine where the harness runs, so you can mix subscriptions and accounts."
         actions={
           <PillButton
             size="md"
@@ -111,7 +111,7 @@ function HarnessCard({
   const install = INSTALL_HINTS[kind]
   const multi = MULTI_ACCOUNT.has(kind)
   const description = isFake
-    ? "Scripted offline harness. Try OpenBot without any account."
+    ? "Scripted offline harness. Try Tern without any account."
     : installed
       ? [
           version ? `v${version}` : "Installed",
@@ -270,7 +270,7 @@ function AccountRow({
       {status.installed && !status.signInFromApp && !signedIn && signIn && (
         <div className="flex flex-col gap-2">
           <span className="text-sm text-fg-secondary">
-            Run this in a terminal on the server with your own account, then check again. OpenBot never sees your
+            Run this in a terminal on the server with your own account, then check again. Tern never sees your
             password or tokens.
           </span>
           <CommandBlock command={signIn} />
@@ -284,7 +284,7 @@ function AccountRow({
       <ConfirmDialog
         open={confirm}
         title="Remove this account?"
-        body={`OpenBot stops using ${status.configDir ?? "this login"}. Nothing on disk is deleted, and you can add it again later.`}
+        body={`Tern stops using ${status.configDir ?? "this login"}. Nothing on disk is deleted, and you can add it again later.`}
         confirmLabel="Remove"
         danger
         pending={remove.pending}
@@ -347,8 +347,8 @@ function SignInHere({
     return (
       <div className="flex flex-col gap-2" data-testid={`sign-in-${status.kind}-${profileId}`}>
         <span className="text-sm text-fg-secondary">
-          Sign in with your browser. OpenBot runs the {name} login on the server and gives it the one-time code from the
-          sign-in page. OpenBot never sees your password or tokens.
+          Sign in with your browser. Tern runs the {name} login on the server and gives it the one-time code from the
+          sign-in page. Tern never sees your password or tokens.
         </span>
         {(start.error ?? finish.error) && <ErrorLine className="px-0">{start.error ?? finish.error}</ErrorLine>}
         <div className="flex justify-end gap-2">
@@ -441,7 +441,7 @@ function AddAccount({ kind, onDone }: { readonly kind: string; readonly onDone: 
       <div className="text-base text-fg">Add a {harnessName(kind)} account</div>
       <p className="text-sm text-fg-secondary">
         An account is a separate login on this server, kept in its own config folder (for example the folder a{" "}
-        <span className="font-mono">{kind === "claude" ? "CLAUDE_CONFIG_DIR" : "CODEX_HOME"}</span> points at). OpenBot
+        <span className="font-mono">{kind === "claude" ? "CLAUDE_CONFIG_DIR" : "CODEX_HOME"}</span> points at). Tern
         runs the CLI with that folder; it never reads or copies your tokens.
       </p>
       {found.loading ? (

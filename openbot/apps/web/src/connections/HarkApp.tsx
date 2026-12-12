@@ -59,7 +59,7 @@ function Connect(): ReactNode {
         <RowDivider />
         <SettingsRow
           title="2. Create a service"
-          description="In Hark's web dashboard (signed in with the same account), create a service called OpenBot and copy the webhook URL it shows (…/hooks/whk_…)."
+          description="In Hark's web dashboard (signed in with the same account), create a service called Tern and copy the webhook URL it shows (…/hooks/whk_…)."
           wide
           control={
             <PillButton
@@ -84,7 +84,7 @@ function Connect(): ReactNode {
         <RowDivider />
         <SettingsRow
           title="Connect"
-          description="OpenBot sends a test notification to your iPhone and keeps the webhook on this server."
+          description="Tern sends a test notification to your iPhone and keeps the webhook on this server."
           control={
             <PillButton
               variant="primary"

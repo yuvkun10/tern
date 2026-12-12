@@ -95,7 +95,7 @@ export function CardView(props: CardProps): ReactNode {
             <Text style={[styles.body, { color: props.theme.fgSecondary }]}>{card.description}</Text>
           ) : null}
           {statusOf(props.state, props.request) === "pending" ? (
-            <Button theme={props.theme} label="Fill in" primary onPress={() => openWeb("#/", "OpenBot")} />
+            <Button theme={props.theme} label="Fill in" primary onPress={() => openWeb("#/", "Tern")} />
           ) : (
             <Done theme={props.theme} text="Answered" />
           )}

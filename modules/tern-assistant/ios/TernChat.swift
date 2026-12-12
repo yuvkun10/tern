@@ -6,6 +6,7 @@ private struct Exchange: Codable, Identifiable {
   var question: String
   var reply: String
   var source: String
+  var bill: Bill?
 }
 private struct Chat: Codable, Identifiable {
   var id = UUID()
@@ -16,24 +17,51 @@ private struct Chat: Codable, Identifiable {
   }
 }
 
+struct Bill: Codable, Equatable {
+  let cents: Int
+  let people: Int
+  static func parse(_ message: String, previous: Bill? = nil) -> Bill? {
+    let input = message.lowercased() as NSString
+    func captures(_ pattern: String) -> [String]? {
+      guard let expression = try? NSRegularExpression(pattern: pattern),
+        let hit = expression.firstMatch(
+          in: input as String, range: NSRange(location: 0, length: input.length))
+      else { return nil }
+      return (1..<hit.numberOfRanges).map { input.substring(with: hit.range(at: $0)) }
+    }
+    if let previous,
+      let next = captures(
+        #"^(?:what about|how about|make it|try)\s+([1-9][0-9]{0,3})(?:\s+(?:people|ways|friends))?[.?!]?$"#
+      ), let n = Int(next[0])
+    {
+      return Bill(cents: previous.cents, people: n)
+    }
+    guard
+      let fields = captures(
+        #"^split\s+(?:(?:a\$|aud\s*\$?|\$)\s*)?((?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]{1,2})?)\s+(?:(?:between|among|by|for|with|into)\s+)?([1-9][0-9]{0,3})(?:\s+(?:people|ways|friends|parts))?[.?!]?$"#
+      ), let people = Int(fields[1])
+    else { return nil }
+    let parts = fields[0].replacingOccurrences(of: ",", with: "").components(separatedBy: ".")
+    guard let whole = Int(parts[0]), whole < 100_000_000 else { return nil }
+    let fraction = parts.count == 2 ? String((parts[1] + "0").prefix(2)) : "00"
+    let cents = whole * 100 + (Int(fraction) ?? 0)
+    return cents > 0 ? Bill(cents: cents, people: people) : nil
+  }
+  var answer: String {
+    let base = cents / people
+    let extra = cents % people
+    func money(_ c: Int) -> String { String(format: "A$%d.%02d", Int32(c / 100), Int32(c % 100)) }
+    return extra == 0
+      ? "\(money(base)) per person."
+      : "\(extra) × \(money(base+1))\n\(people-extra) × \(money(base))\n\nThat comes to \(money(cents)) exactly."
+  }
+}
 enum TernTools {
-  static func run(_ input: String, previous: String?) -> String? {
+  static func run(_ input: String, previous: String?, bill: Bill?) -> String? {
     let message = input.lowercased()
-    if message.hasPrefix("split ") {
-      let parts = message.split(separator: " ").compactMap {
-        Double($0.trimmingCharacters(in: CharacterSet(charactersIn: "$,")))
-      }
-      guard parts.count == 2, parts[0] > 0, parts[0] < 1e8, parts[1] >= 1, parts[1] < 10000,
-        parts[1].rounded() == parts[1]
-      else { return "Try “Split $84.50 between 3 people”." }
-      let cents = Int((parts[0] * 100).rounded())
-      let n = Int(parts[1])
-      let base = cents / n
-      let extra = cents % n
-      func money(_ c: Int) -> String { String(format: "A$%.2f", Double(c) / 100) }
-      return extra == 0
-        ? "\(money(base)) per person."
-        : "\(extra) × \(money(base+1))\n\(n-extra) × \(money(base))\n\nThat comes to \(money(cents)) exactly."
+    if let bill { return bill.answer }
+    if message == "split" || message.hasPrefix("split ") {
+      return "Try “Split $84.50 between 3 people”."
     }
     if message.hasPrefix("plan\n") || message.hasPrefix("plan:") {
       return input.dropFirst(5).split(whereSeparator: { $0 == "\n" || $0 == ";" }).enumerated().map
@@ -97,7 +125,8 @@ struct TernChat: View {
         response = ""
       }
       var source = "Local tool"
-      if let output = TernTools.run(question, previous: current.messages.last?.reply),
+      let bill = Bill.parse(question, previous: current.messages.last?.bill)
+      if let output = TernTools.run(question, previous: current.messages.last?.reply, bill: bill),
         !output.isEmpty
       {
         response = output
@@ -114,7 +143,7 @@ struct TernChat: View {
             to: "\(context.suffix(2200))\nUser: \(question)")
           {
             try Task.checkCancellation()
-            response = piece.content.replacingOccurrences(of: "\u{2014}", with: ",")
+            response = piece.content.replacingOccurrences(of: "\u{2014}", with: ", ").replacingOccurrences(of: "  ", with: " ")
           }
         } catch {
           text = question
@@ -131,14 +160,15 @@ struct TernChat: View {
         text = question
         return
       }
-      current.messages.append(Exchange(question: question, reply: response, source: source))
+      current.messages.append(
+        Exchange(question: question, reply: response, source: source, bill: bill))
       save()
     }
   }
   private var welcome: some View {
     VStack(spacing: 18) {
       Spacer(minLength: 48)
-      Image(systemName: "bird.fill").font(.system(size: 50)).foregroundStyle(.blue.gradient)
+      Image(systemName: "bird.fill").font(.system(size: 50)).foregroundStyle(Color.tern.gradient)
       Text("How can I help?").font(.largeTitle.bold()).multilineTextAlignment(.center)
       Text(available ? "Private, on-device chat" : "Local tools are ready").foregroundStyle(
         .secondary)
@@ -157,7 +187,7 @@ struct TernChat: View {
     VStack(alignment: .leading, spacing: 14) {
       HStack {
         Spacer(minLength: 32)
-        Text(question).padding(14).background(.blue.opacity(0.12), in: .rect(cornerRadius: 22))
+        Text(question).padding(14).background(Color.tern.opacity(0.12), in: .rect(cornerRadius: 22))
       }
       Label(source, systemImage: "bird.fill").foregroundStyle(.secondary).font(.caption.bold())
       Text(reply).textSelection(.enabled)
@@ -189,6 +219,22 @@ struct TernChat: View {
           LazyVStack(spacing: 26) {
             if current.messages.isEmpty && pending.isEmpty { welcome }
             ForEach(current.messages) { item in turn(item.question, item.reply, item.source) }
+            if let bill = current.messages.last?.bill, pending.isEmpty {
+              HStack {
+                ForEach(
+                  [bill.people - 1, bill.people + 1].filter { (1...9999).contains($0) }, id: \.self
+                ) { n in
+                  Button {
+                    text = "What about \(n)?"
+                    send()
+                  } label: {
+                    Label(
+                      n == 1 ? "1 person" : "\(n) people",
+                      systemImage: n < bill.people ? "minus" : "plus")
+                  }.buttonStyle(.glass).disabled(!text.isEmpty)
+                }
+              }.frame(maxWidth: .infinity, alignment: .leading)
+            }
             if !pending.isEmpty { turn(pending, response, "Working") }
             Color.clear.frame(height: 1).id("end")
           }.padding(.horizontal, 20)
@@ -218,6 +264,7 @@ struct TernChat: View {
           }.disabled(job != nil)
         }
       }
+      .tint(Color.tern)
       .sheet(isPresented: $history) {
         NavigationStack {
           List(
@@ -245,4 +292,8 @@ struct TernChat: View {
       }
     }
   }
+}
+
+private extension Color {
+  static let tern = Color(red: 0.77, green: 0.35, blue: 0.21)
 }

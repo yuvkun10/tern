@@ -24,7 +24,7 @@ export function IphoneAppRow(): ReactNode {
     try {
       const res = await fetch("/api/auth/app-code", { method: "POST", credentials: "same-origin" })
       const body = (await res.json()) as { code?: string; expiresInSeconds?: number; error?: string }
-      if (!res.ok || !body.code) throw new Error(body.error ?? `OpenBot answered ${res.status}`)
+      if (!res.ok || !body.code) throw new Error(body.error ?? `Tern answered ${res.status}`)
       const link = `openbot://connect?origin=${encodeURIComponent(location.origin)}&code=${encodeURIComponent(body.code)}`
       const svg = await QRCode.toString(link, {
         type: "svg",
@@ -43,7 +43,7 @@ export function IphoneAppRow(): ReactNode {
   return (
     <SettingsRow
       title="iPhone app"
-      description="Scan the code with the OpenBot app to connect your iPhone. Each code works once, for 5 minutes."
+      description="Scan the code with the Tern app to connect your iPhone. Each code works once, for 5 minutes."
       wide
       control={
         <PillButton variant="secondary" size="md" onClick={() => void show()} data-testid="iphone-code">
@@ -67,7 +67,7 @@ export function IphoneAppRow(): ReactNode {
           </span>
           {loopback(location.origin) && (
             <span className="text-center text-sm text-warn-fg">
-              This page is open on this computer's own address, which your iPhone can't reach. Open OpenBot through its
+              This page is open on this computer's own address, which your iPhone can't reach. Open Tern through its
               network address and show the code there.
             </span>
           )}

@@ -73,10 +73,10 @@ export const parseConnectInput = (text: string): ConnectInput | string => {
     if (!origin || !code) return "That code is incomplete. Show a new one under Settings › iPhone app."
     return { origin, code }
   }
-  if (url.protocol !== "https:" && url.protocol !== "http:") return "That isn't an OpenBot link."
+  if (url.protocol !== "https:" && url.protocol !== "http:") return "That isn't a Tern link."
   const token = url.searchParams.get("token")
   if (!token)
-    return "That link has no login token. Use the login link OpenBot printed, or the code under Settings › iPhone app."
+    return "That link has no login token. Use the login link Tern printed, or the code under Settings › iPhone app."
   return { origin: url.origin, token }
 }
 
@@ -91,11 +91,11 @@ export const connect = async (input: ConnectInput): Promise<Connection> => {
     })
   } catch {
     throw new Error(
-      `Can't reach ${new URL(input.origin).host}. Is this phone on the same network (Tailscale) as OpenBot?`,
+      `Can't reach ${new URL(input.origin).host}. Is this phone on the same network (Tailscale) as Tern?`,
     )
   }
   const body = (await res.json().catch(() => ({}))) as { sessionToken?: string; error?: string }
-  if (!res.ok || typeof body.sessionToken !== "string") throw new Error(body.error ?? `OpenBot answered ${res.status}.`)
+  if (!res.ok || typeof body.sessionToken !== "string") throw new Error(body.error ?? `Tern answered ${res.status}.`)
   return { origin: input.origin, sessionToken: body.sessionToken }
 }
 
@@ -109,6 +109,6 @@ export const sessionHeaders = (c: Connection): Record<string, string> => ({ auth
 export const webPageUrl = async (c: Connection, path: string): Promise<string> => {
   const res = await fetch(`${c.origin}/api/auth/web-code`, { method: "POST", headers: sessionHeaders(c) })
   const body = (await res.json().catch(() => ({}))) as { code?: string; error?: string }
-  if (!res.ok || typeof body.code !== "string") throw new Error(body.error ?? `OpenBot answered ${res.status}.`)
+  if (!res.ok || typeof body.code !== "string") throw new Error(body.error ?? `Tern answered ${res.status}.`)
   return `${c.origin}/api/auth/login?code=${encodeURIComponent(body.code)}&next=${encodeURIComponent(path)}`
 }

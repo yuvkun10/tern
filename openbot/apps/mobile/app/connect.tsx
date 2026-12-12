@@ -2,7 +2,8 @@
 // OpenBot printed), trade it for a session, done.
 import { CameraView, useCameraPermissions } from "expo-camera"
 import * as Clipboard from "expo-clipboard"
-import { Image } from "expo-image"
+import { requireNativeView } from "expo"
+import { Platform, type ViewProps } from "react-native"
 import { type ReactNode, useRef, useState } from "react"
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
@@ -12,6 +13,7 @@ import { useTheme } from "../src/theme.ts"
 import { Glass, GlassCircle } from "../src/ui/glass.tsx"
 import { Icon } from "../src/ui/Icon.tsx"
 
+const OnDevice=Platform.OS==="ios"?requireNativeView<ViewProps>("TernAssistant"):null
 export default function Connect(): ReactNode {
   const theme = useTheme()
   const insets = useSafeAreaInsets()
@@ -19,6 +21,7 @@ export default function Connect(): ReactNode {
   const [text, setText] = useState("")
   const [error, setError] = useState<string | undefined>()
   const [busy, setBusy] = useState(false)
+  const [local,showLocal]=useState(false)
   const [scanning, setScanning] = useState(false)
   const [permission, requestPermission] = useCameraPermissions()
   const handled = useRef(false)
@@ -62,7 +65,7 @@ export default function Connect(): ReactNode {
         />
         <View style={[styles.scanFrame, { borderColor: "rgba(255,255,255,0.9)" }]} pointerEvents="none" />
         <Text style={[styles.scanHint, { bottom: insets.bottom + 110 }]}>
-          Scan the code under Settings › iPhone app in OpenBot
+          Scan the code under Settings › iPhone app in Tern
         </Text>
         <GlassCircle
           icon="close"
@@ -74,6 +77,12 @@ export default function Connect(): ReactNode {
     )
   }
 
+  if (local && OnDevice) return <View style={{flex:1,backgroundColor:theme.bg,paddingTop:insets.top}}>
+ <Pressable accessibilityRole="button" onPress={()=>showLocal(false)} style={{paddingHorizontal:20,paddingVertical:12}}>
+ <Text style={{color:theme.accentFg,fontWeight:"600"}}>‹ Connect a server</Text>
+ </Pressable>
+ <OnDevice style={{flex:1}} />
+ </View>
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: theme.bg }}
@@ -92,11 +101,11 @@ export default function Connect(): ReactNode {
       keyboardDismissMode="interactive"
     >
       <View style={styles.column}>
-        <Image source={require("../assets/icon.png")} style={styles.logo} />
-        <Text style={[styles.title, { color: theme.fg }]}>Connect to your OpenBot</Text>
+        <Text style={{fontFamily:"Georgia",fontSize:52,fontStyle:"italic",color:theme.accentFg,marginBottom:18}}>T</Text>
+        <Text style={[styles.title, { color: theme.fg }]}>Connect to Tern</Text>
         <Text style={[styles.lead, { color: theme.fgSecondary }]}>
-          In OpenBot on your computer, open Settings › iPhone app and scan the code. You can also paste the login link
-          OpenBot printed when it started.
+          On your computer, open Settings › iPhone app. Scan the code or paste the login link
+          from your server.
         </Text>
 
         <Pressable
@@ -149,6 +158,9 @@ export default function Connect(): ReactNode {
           )}
         </Glass>
         {error !== undefined && <Text style={[styles.error, { color: theme.dangerFg }]}>{error}</Text>}
+        {OnDevice && <Pressable accessibilityRole="button" onPress={()=>showLocal(true)} disabled={busy} style={{marginTop:28,padding:16}}>
+        <Text style={{fontSize:17,fontWeight:"600",color:theme.accentFg}}>Use on-device chat</Text>
+        </Pressable>}
         {busy && text === "" && <ActivityIndicator style={{ marginTop: 16 }} color={theme.fg} />}
       </View>
     </ScrollView>
@@ -159,7 +171,7 @@ const styles = StyleSheet.create({
   body: { flexGrow: 1, alignItems: "center" },
   column: { width: "100%", maxWidth: 440, alignItems: "center" },
   logo: { width: 72, height: 72, borderRadius: 18, marginBottom: 24 },
-  title: { fontSize: 26, fontWeight: "700", textAlign: "center", letterSpacing: -0.4 },
+  title: { fontFamily:"Georgia", fontSize: 34, fontWeight: "400", textAlign: "center", letterSpacing: -0.4 },
   lead: { fontSize: 16, lineHeight: 22, textAlign: "center", marginTop: 10, marginBottom: 32 },
   primary: {
     height: 52,

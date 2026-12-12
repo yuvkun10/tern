@@ -60,7 +60,7 @@ export const errorText = (e: unknown): string => {
     if (typeof r["message"] === "string" && r["message"].length > 0) return r["message"]
     if (typeof r["reason"] === "string" && r["reason"].length > 0) return r["reason"]
     if (r["_tag"] === "NotFound") return `That ${String(r["entity"] ?? "item")} no longer exists`
-    if (r["_tag"] === "RpcClientError") return "Can't reach OpenBot. Check your connection."
+    if (r["_tag"] === "RpcClientError") return "Can't reach Tern. Check your connection."
     if (typeof r["_tag"] === "string") return r["_tag"]
   }
   return "Something went wrong"

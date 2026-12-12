@@ -140,7 +140,7 @@ export function UsagePage(): ReactNode {
               <span className="flex min-w-0 items-center gap-1.5 text-fg-secondary max-sm:hidden">
                 {r.bot && <Icon icon={harnessGlyph(r.bot.harness.kind)} size="xs" />}
                 <span className="truncate" title={r.bot ? harnessWithAccount(r.bot) : undefined}>
-                  {r.bot ? harnessWithAccount(r.bot) : "—"}
+                  {r.bot ? harnessWithAccount(r.bot) : "·"}
                 </span>
               </span>
               <span className="text-end text-fg-secondary tabular-nums">{r.turnCount}</span>
@@ -151,14 +151,14 @@ export function UsagePage(): ReactNode {
                 {formatTokens(r.tokens)}
               </span>
               <span className="text-end text-fg tabular-nums">
-                {r.usage.costUsd !== undefined ? formatUsd(r.usage.costUsd) : "—"}
+                {r.usage.costUsd !== undefined ? formatUsd(r.usage.costUsd) : "·"}
               </span>
             </div>
           ))
         )}
       </SettingsCard>
       <p className="mt-3 px-1 text-2xs text-fg-quaternary">
-        Costs for subscription logins are estimates at API prices. Your provider bills you, not OpenBot.
+        Costs for subscription logins are estimates at API prices. Your provider bills you, not Tern.
       </p>
     </div>
   )
@@ -171,14 +171,14 @@ export function AboutPage(): ReactNode {
       <PageHeader title="About" />
       <GroupLabel>Updates</GroupLabel>
       <UpdatesCard />
-      <GroupLabel>OpenBot</GroupLabel>
+      <GroupLabel>Tern</GroupLabel>
       <SettingsCard>
         {info.loading ? (
           <LoadingLine />
         ) : (
           [
-            ["Owner", info.value?.ownerName ?? "—"],
-            ["Data folder", info.value?.dataDir ?? "—"],
+            ["Owner", info.value?.ownerName ?? "·"],
+            ["Data folder", info.value?.dataDir ?? "·"],
           ].map(([k, v]) => (
             <div key={k} className="flex min-h-11 items-center gap-4 px-4 py-2">
               <span className="w-32 shrink-0 text-base text-fg">{k}</span>
@@ -190,7 +190,7 @@ export function AboutPage(): ReactNode {
         )}
       </SettingsCard>
       <p className="mt-3 px-1 text-2xs text-fg-quaternary">
-        OpenBot is open source (MIT) and self-hosted. Every change that passes its checks on GitHub becomes a release;
+        Tern is open source (MIT) and self-hosted. Every change that passes its checks on GitHub becomes a release;
         this page installs them.
       </p>
     </div>

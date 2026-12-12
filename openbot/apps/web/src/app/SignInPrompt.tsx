@@ -56,7 +56,7 @@ function SignInDialog({
         ),
       })
       const body = (await res.json().catch(() => ({}))) as { error?: string }
-      if (!res.ok) throw new Error(body.error ?? `OpenBot answered ${res.status}`)
+      if (!res.ok) throw new Error(body.error ?? `Tern answered ${res.status}`)
       toast({
         title: choice === "refuse" ? "Turned down. That browser stays signed out." : `${request.from} is signed in.`,
       })
@@ -72,7 +72,7 @@ function SignInDialog({
         title="Let a browser sign in?"
         description={
           <>
-            <span className="font-medium text-fg">{request.from}</span> asked to sign in to OpenBot{" "}
+            <span className="font-medium text-fg">{request.from}</span> asked to sign in to Tern{" "}
             {ago(request.at, now)}. If that was you, pick the number it shows. If it wasn't, choose Not me.
           </>
         }

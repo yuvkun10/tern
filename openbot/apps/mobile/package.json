@@ -53,10 +53,8 @@
     "@types/react": "catalog:"
   },
   "expo": {
-    "install": {
-      "exclude": [
-        "@types/react"
-      ]
+    "autolinking": {
+      "nativeModulesDir": "../../../modules"
     }
   }
 }

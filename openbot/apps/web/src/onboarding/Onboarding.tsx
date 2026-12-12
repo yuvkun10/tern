@@ -59,8 +59,8 @@ export function Onboarding({ onDone }: OnboardingProps): ReactNode {
         {step === "welcome" && (
           <div key="welcome" className="flex animate-blur-in flex-col items-center text-center">
             <div className="flex items-center gap-5">
-              <Avatar shape="blob" color="black" size={60} idle label="OpenBot" />
-              <span className="text-[64px] leading-none font-light tracking-[-0.02em] text-fg">OpenBot</span>
+              <Avatar shape="blob" color="black" size={60} idle label="Tern" />
+              <span className="text-[64px] leading-none font-light tracking-[-0.02em] text-fg">Tern</span>
             </div>
             <p className="mt-12 max-w-[420px] text-2xl text-fg">
               Your team of always-on Bots that you can give real work to

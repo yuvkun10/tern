@@ -179,7 +179,7 @@ function Filters({
       : filters.sender === "owner"
         ? "From you"
         : filters.sender === "system"
-          ? "From OpenBot"
+          ? "From Tern"
           : `From ${roster.botById(filters.sender)?.name ?? "a Bot"}`
   const types = normalizeTypes(filters.types)
   const typeLabel = isDefaultTypes(types)
@@ -285,7 +285,7 @@ function Filters({
                 You
               </Option>
               <Option checked={filters.sender === "system"} onSelect={() => set("system")}>
-                OpenBot
+                Tern
               </Option>
               <Separator />
               {bots.map((b) => (

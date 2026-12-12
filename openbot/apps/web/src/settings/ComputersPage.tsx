@@ -66,7 +66,7 @@ export function ComputersPage(): ReactNode {
     <div className="flex flex-col">
       <PageHeader
         title="Computers"
-        description="Your Bots think on this server and work on these computers. Each one dials in to OpenBot, so it can sit behind NAT."
+        description="Your Bots think on this server and work on these computers. Each one dials in to Tern, so it can sit behind NAT."
         actions={
           <PillButton
             variant="primary"
@@ -103,7 +103,7 @@ export function ComputersPage(): ReactNode {
         )}
       </SettingsCard>
       <p className="mt-3 px-1 text-2xs text-fg-quaternary">
-        Each computer also enforces its own limits: allowed folders, a deny-list and an approval ceiling that OpenBot
+        Each computer also enforces its own limits: allowed folders, a deny-list and an approval ceiling that Tern
         cannot raise.
       </p>
       {pairing && <PairDialog knownIds={nodes.map((n) => n.id)} onClose={() => setPairing(false)} />}
@@ -472,7 +472,7 @@ function PairDialog({
         <>
           <DialogHeader
             title={`Approve ${arrived.label}?`}
-            description="It paired with OpenBot. Choose what your Bots may do on it."
+            description="It paired with Tern. Choose what your Bots may do on it."
             onClose={onClose}
           />
           <DialogBody className="flex flex-col gap-4">
@@ -522,10 +522,10 @@ function PairDialog({
               )}
               <span className="text-xs text-fg-tertiary">
                 {installs ? (
-                  "Linux or macOS. It installs the OpenBot node, pairs it and keeps it running. That computer needs to reach this server."
+                  "Linux or macOS. It installs the Tern node, pairs it and keeps it running. That computer needs to reach this server."
                 ) : (
                   <>
-                    It needs the OpenBot node daemon (<code className="font-mono">openbot-node</code>) and network
+                    It needs the Tern node daemon (<code className="font-mono">openbot-node</code>) and network
                     access to this server.
                   </>
                 )}

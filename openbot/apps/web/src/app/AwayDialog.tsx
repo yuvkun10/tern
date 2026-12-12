@@ -44,7 +44,7 @@ export function AwayDialog(): ReactNode {
       <DialogBody className="flex flex-col gap-4">
         {awayGroups(summary.items).map((group) => {
           const bot = group.botId === undefined ? undefined : roster.botById(group.botId)
-          const name = bot?.name ?? group.botName ?? "OpenBot"
+          const name = bot?.name ?? group.botName ?? "Tern"
           return (
             <section key={group.botId ?? "openbot"} className="flex flex-col gap-1" data-testid="away-group">
               <div className="flex items-center gap-2 px-1">

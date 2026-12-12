@@ -127,7 +127,7 @@ function Connect(): ReactNode {
         <RowDivider />
         <SettingsRow
           title="Connect"
-          description="OpenBot sends a test notification to your phone and keeps the topic on this server."
+          description="Tern sends a test notification to your phone and keeps the topic on this server."
           control={
             <PillButton
               variant="primary"

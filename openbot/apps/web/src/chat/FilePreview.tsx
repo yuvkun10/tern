@@ -20,7 +20,7 @@ type PreviewState =
   | { readonly kind: "error"; readonly message: string }
 
 const errorMessage = (status: number): string =>
-  status === 404 ? "Couldn't load this file — it may have been deleted" : `Couldn't load this file (HTTP ${status})`
+  status === 404 ? "Couldn't load this file · it may have been deleted" : `Couldn't load this file (HTTP ${status})`
 
 /** What `readBounded` got: the text, or a stop at the limit. Tagged, so no file content can pass
  * for the limit (a file that says just "too-large" is still text). */

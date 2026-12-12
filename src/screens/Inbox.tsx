@@ -15,6 +15,7 @@ import {
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
+  Bird,
   ArrowUp,
   ArrowLeft,
   ArrowUpRight,
@@ -29,11 +30,11 @@ import {
   ChevronRight,
 } from 'lucide-react-native'
 import { Coast } from '../components/Coast'
-import { ask, examples, type Thread, type Line } from '../lib/agent'
+import { parseBill, ask, examples, type Thread, type Line } from '../lib/agent'
 const web = Platform.OS === 'web',
-  blue = '#155fd6',
-  ink = '#12243d',
-  grey = '#596c84'
+  blue = '#ad4d2e',
+  ink = '#282724',
+  grey = '#6c675e'
 const key = 'tern-threads-v1'
 function Button({
   label,
@@ -70,7 +71,7 @@ export default function App() {
   const [threads, set] = useState<Thread[]>([]),
     [ready, loaded] = useState(false),
     [id, select] = useState(''),
-    [tab, view] = useState('Inbox'),
+    [tab, view] = useState('Chat'),
     [draft, edit] = useState(''),
     [filter, find] = useState(''),
     [err, error] = useState(''),
@@ -103,8 +104,8 @@ export default function App() {
   function pin(t: Thread) {
     set(threads.map((x) => (t.id === x.id ? { ...x, pinned: !x.pinned } : x)))
   }
-  async function send() {
-    const message = draft.trim()
+  async function send(request = draft) {
+    const message = request.trim()
     if (!message || busy || !ready) return
     const mode = 'offline'
     const lines: Line[] = [...(active?.lines || []), { role: 'user', content: message }]
@@ -123,7 +124,10 @@ export default function App() {
           message.split('\n')[0].slice(0, 52),
         pinned: active?.pinned || false,
         updated: Date.now(),
-        lines: [...lines, { role: 'assistant', content }],
+        lines: [
+          ...lines,
+          { role: 'assistant', content, bill: parseBill(message, active?.lines.at(-1)?.bill) },
+        ],
         mode,
       }
       set((prev) => [item, ...prev.filter((t) => t.id !== id)])
@@ -143,36 +147,45 @@ export default function App() {
     )
     .sort((a, b) => Number(b.pinned) - Number(a.pinned))
   const chat = tab === 'Chat'
+  const bill = active?.lines.at(-1)?.bill
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={[s.stage, wide && { backgroundColor: '#0a2755' }]}>
+      <SafeAreaView style={[s.stage, wide && { backgroundColor: '#282725' }]}>
         {wide && (
           <View style={{ width: '43%', maxWidth: 530, paddingRight: 50 }}>
-            <Feather color="#b4dbff" size={50} />
-            <Text style={{ fontSize: 87, fontWeight: '700', letterSpacing: -5, color: 'white' }}>
+            <Feather color="#eb8d68" size={50} />
+            <Text
+              style={{
+                fontFamily: 'Georgia',
+                fontSize: 86,
+                fontWeight: '400',
+                letterSpacing: -4,
+                color: 'white',
+              }}
+            >
               Tern
             </Text>
             <Text
               style={{
-                color: '#baddff',
+                color: '#f1e0d3',
                 fontSize: 27,
                 lineHeight: 36,
                 letterSpacing: -0.65,
                 marginVertical: 15,
               }}
             >
-              A personal assistant{'\n'}for iPhone.
+              A private assistant{'\n'}for iPhone.
             </Text>
-            <Text style={{ color: '#ccdef4', fontSize: 17, lineHeight: 26, maxWidth: 365 }}>
-              Split a bill, plan your week or check Melbourne time. Tern uses Apple’s on-device model for
-              conversations on supported iPhones.
+            <Text style={{ color: '#d5cdc4', fontSize: 17, lineHeight: 26, maxWidth: 365 }}>
+              Try the local tools here. The Expo app pairs with a self-hosted bot server and supports
+              private conversations on supported iPhones.
             </Text>
             <Pressable
               accessibilityRole="link"
               onPress={() => Linking.openURL('https://github.com/yuvkun10/tern')}
               style={[s.row, { marginTop: 30 }]}
             >
-              <Text style={{ color: 'white', fontSize: 17 }}>Get the source</Text>
+              <Text style={{ color: 'white', fontSize: 17 }}>Build the full app</Text>
               <ArrowUpRight color="white" size={18} />
             </Pressable>
           </View>
@@ -185,7 +198,7 @@ export default function App() {
               height: Math.min(810, height - 60),
               borderRadius: 40,
               borderWidth: 7,
-              borderColor: '#041833',
+              borderColor: '#121210',
               width: 398,
             },
           ]}
@@ -204,7 +217,7 @@ export default function App() {
               <Feather size={24} color={blue} />
             )}
             <Text numberOfLines={1} style={[s.name, { flex: 1 }]}>
-              {chat ? active?.title || 'New chat' : 'Tern'}
+              {chat ? active?.title || 'Tern' : 'Tern'}
             </Text>
             {chat && active ? (
               <Button label="Pin chat" onPress={() => pin(active)}>
@@ -217,7 +230,9 @@ export default function App() {
           <ScrollView
             ref={list}
             keyboardShouldPersistTaps="handled"
-            onContentSizeChange={() => chat && list.current?.scrollToEnd({ animated: false })}
+            onContentSizeChange={() =>
+              chat && !!active && list.current?.scrollToEnd({ animated: false })
+            }
             contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 16, gap: 13 }}
           >
             {!chat && <Text style={s.title}>{tab}</Text>}
@@ -242,10 +257,32 @@ export default function App() {
               <>
                 {!active && (
                   <>
-                    <Text style={s.title}>How can I help?</Text>
-                    <Text style={s.body}>Try a tool below or write a note to organise.</Text>
-                    {examples.map(([title, input]) => (
-                      <Button key={title} label={title} onPress={() => edit(input)} />
+                    <View
+                      style={{ alignItems: 'center', gap: 10, paddingVertical: height < 650 ? 10 : 46 }}
+                    >
+                      <Bird size={48} color={blue} />
+                      <Text
+                        style={[
+                          s.title,
+                          { fontFamily: 'Georgia', fontWeight: '400', textAlign: 'center' },
+                        ]}
+                      >
+                        How can I help?
+                      </Text>
+                      <Text style={s.body}>Three tools, all on this device</Text>
+                    </View>
+                    {examples.map(([title, input], i) => (
+                      <Button key={title} label={title} onPress={() => edit(input)}>
+                        {i === 0 ? (
+                          <Check color={blue} />
+                        ) : i === 1 ? (
+                          <Inbox color={blue} />
+                        ) : (
+                          <SquarePen color={blue} />
+                        )}
+                        <Text style={[s.name, { flex: 1 }]}>{title}</Text>
+                        <ChevronRight size={18} color={grey} />
+                      </Button>
                     ))}
                   </>
                 )}
@@ -265,6 +302,22 @@ export default function App() {
                     </Text>
                   </View>
                 ))}
+                {bill && (
+                  <View style={{ gap: 8 }}>
+                    <Text style={s.body}>Change the group size</Text>
+                    <View style={[s.row, { flexWrap: 'wrap' }]}>
+                      {[bill.people - 1, bill.people + 1]
+                        .filter((n) => n > 0 && n <= 9999)
+                        .map((n) => (
+                          <Button
+                            key={n}
+                            label={n + ' ' + (n === 1 ? 'person' : 'people')}
+                            onPress={() => send('What about ' + n + '?')}
+                          />
+                        ))}
+                    </View>
+                  </View>
+                )}
                 {busy && <ActivityIndicator color={blue} />}
               </>
             ) : (
@@ -355,10 +408,25 @@ export default function App() {
           </ScrollView>
           {chat ? (
             <View
-              style={[s.row, { margin: 14, backgroundColor: '#eef4fb', borderRadius: 24, padding: 7 }]}
+              style={[s.row, { margin: 14, backgroundColor: '#f2efe9', borderRadius: 24, padding: 7 }]}
             >
               <TextInput
                 multiline
+                onKeyPress={
+                  web
+                    ? (e) => {
+                        const event = e.nativeEvent as {
+                          key: string
+                          shiftKey?: boolean
+                          isComposing?: boolean
+                        }
+                        if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+                          e.preventDefault()
+                          void send()
+                        }
+                      }
+                    : undefined
+                }
                 value={draft}
                 editable={!busy}
                 maxLength={12000}
@@ -388,7 +456,7 @@ export default function App() {
                 s.row,
                 {
                   justifyContent: 'space-around',
-                  borderTopColor: '#e2ebf4',
+                  borderTopColor: '#e7e3d9',
                   borderTopWidth: 1,
                   paddingVertical: 8,
                 },
@@ -445,12 +513,12 @@ const s = StyleSheet.create({
   primary: { backgroundColor: blue, borderRadius: 24, padding: 12 },
   symbol: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 14 },
   status: { color: blue, fontSize: 13 },
-  input: { backgroundColor: '#f0f5fb', borderRadius: 14, fontSize: 16, padding: 12, color: ink },
+  input: { backgroundColor: '#f5f1eb', borderRadius: 14, fontSize: 16, padding: 12, color: ink },
   bubble: {
     padding: 15,
     borderRadius: 19,
     maxWidth: '95%',
-    backgroundColor: '#eef4fb',
+    backgroundColor: '#f2efe9',
     alignSelf: 'flex-start',
   },
 })
