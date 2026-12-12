@@ -17,11 +17,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
   Bird,
   ArrowUp,
-  ArrowLeft,
+  History,
   ArrowUpRight,
   Plus,
   Pin,
-  Feather,
   Settings2,
   Inbox,
   SquarePen,
@@ -29,12 +28,11 @@ import {
   Square,
   ChevronRight,
 } from 'lucide-react-native'
-import { Coast } from '../components/Coast'
+import { useTheme, type Theme } from '../../openbot/apps/mobile/src/theme'
+import { Glass } from '../../openbot/apps/mobile/src/ui/glass'
+import { Markdown } from '../../openbot/apps/mobile/src/chat/Markdown'
 import { parseBill, ask, examples, type Thread, type Line } from '../lib/agent'
-const web = Platform.OS === 'web',
-  blue = '#ad4d2e',
-  ink = '#282724',
-  grey = '#6c675e'
+const web = Platform.OS === 'web'
 const key = 'tern-threads-v1'
 function Button({
   label,
@@ -49,6 +47,9 @@ function Button({
   primary?: boolean
   disabled?: boolean
 }) {
+  const theme = useTheme(),
+    s = styles(theme),
+    blue = theme.accentFg
   return (
     <Pressable
       accessibilityRole="button"
@@ -66,6 +67,11 @@ function Button({
   )
 }
 export default function App() {
+  const theme = useTheme(),
+    s = styles(theme),
+    blue = theme.accentFg,
+    ink = theme.fg,
+    grey = theme.fgSecondary
   const { width, height } = useWindowDimensions(),
     wide = web && width >= 840 && height > 620
   const [threads, set] = useState<Thread[]>([]),
@@ -95,6 +101,7 @@ export default function App() {
         .catch(() => error('Could not save to this device.'))
   }, [ready, threads])
   function open(next: string, item?: Thread, input = '') {
+    find('')
     view(next)
     select(item?.id || '')
     edit(input)
@@ -126,7 +133,11 @@ export default function App() {
         updated: Date.now(),
         lines: [
           ...lines,
-          { role: 'assistant', content, bill: parseBill(message, active?.lines.at(-1)?.bill) },
+          {
+            role: 'assistant',
+            content,
+            bill: parseBill(message, active?.lines.at(-1)?.bill),
+          },
         ],
         mode,
       }
@@ -134,7 +145,9 @@ export default function App() {
       select(item.id)
       edit('')
     } catch (e) {
-      error(controller.signal.aborted ? 'Stopped.' : e instanceof Error ? e.message : 'Request failed.')
+      error(
+        controller.signal.aborted ? 'Stopped.' : e instanceof Error ? e.message : 'Request failed.',
+      )
     } finally {
       clearTimeout(timeout)
       wait(false)
@@ -150,10 +163,10 @@ export default function App() {
   const bill = active?.lines.at(-1)?.bill
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={[s.stage, wide && { backgroundColor: '#282725' }]}>
+      <SafeAreaView style={[s.stage, wide && { backgroundColor: '#301f19' }]}>
         {wide && (
           <View style={{ width: '43%', maxWidth: 530, paddingRight: 50 }}>
-            <Feather color="#eb8d68" size={50} />
+            <Bird color="#ffac85" size={50} />
             <Text
               style={{
                 fontFamily: 'Georgia',
@@ -174,11 +187,18 @@ export default function App() {
                 marginVertical: 15,
               }}
             >
-              A private assistant{'\n'}for iPhone.
+              On-device chat.{'\n'}Built for iPhone.
             </Text>
-            <Text style={{ color: '#d5cdc4', fontSize: 17, lineHeight: 26, maxWidth: 365 }}>
-              Try the local tools here. The Expo app pairs with a self-hosted bot server and supports
-              private conversations on supported iPhones.
+            <Text
+              style={{
+                color: '#d5cdc4',
+                fontSize: 17,
+                lineHeight: 26,
+                maxWidth: 365,
+              }}
+            >
+              Split a bill, make a list or check Melbourne time here. On iPhone, chat with Apple
+              Intelligence or connect your own bot server.
             </Text>
             <Pressable
               accessibilityRole="link"
@@ -195,31 +215,42 @@ export default function App() {
           style={[
             s.shell,
             wide && {
-              height: Math.min(810, height - 60),
-              borderRadius: 40,
-              borderWidth: 7,
+              height: Math.min(822, height - 56),
+              borderRadius: 44,
+              borderWidth: 9,
               borderColor: '#121210',
-              width: 398,
+              width: 408,
             },
           ]}
         >
           <View
             style={[
               s.row,
-              { justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 10 },
+              {
+                justifyContent: 'space-between',
+                paddingHorizontal: 16,
+                paddingVertical: 10,
+              },
             ]}
           >
             {chat ? (
               <Button label="Back" disabled={busy} onPress={() => open('Inbox')}>
-                <ArrowLeft color={ink} />
+                <History color={blue} size={22} />
               </Button>
             ) : (
-              <Feather size={24} color={blue} />
+              <Bird size={24} color={blue} />
             )}
-            <Text numberOfLines={1} style={[s.name, { flex: 1 }]}>
-              {chat ? active?.title || 'Tern' : 'Tern'}
+            <Text
+              numberOfLines={1}
+              style={[s.name, { flex: 1, textAlign: chat ? 'center' : 'left' }]}
+            >
+              Tern
             </Text>
-            {chat && active ? (
+            {chat && !active ? (
+              <Button label="Clear draft" disabled={busy || !draft} onPress={() => open('Chat')}>
+                <Plus size={21} color={blue} style={{ transform: [{ rotate: '45deg' }] }} />
+              </Button>
+            ) : chat && active ? (
               <Button label="Pin chat" onPress={() => pin(active)}>
                 <Pin color={blue} fill={active.pinned ? blue : 'transparent'} size={20} />
               </Button>
@@ -233,7 +264,11 @@ export default function App() {
             onContentSizeChange={() =>
               chat && !!active && list.current?.scrollToEnd({ animated: false })
             }
-            contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 16, gap: 13 }}
+            contentContainerStyle={{
+              paddingHorizontal: 20,
+              paddingBottom: 16,
+              gap: 13,
+            }}
           >
             {!chat && <Text style={s.title}>{tab}</Text>}
             {tab === 'Settings' ? (
@@ -245,8 +280,8 @@ export default function App() {
                 </Text>
                 <Text style={s.name}>Local storage</Text>
                 <Text style={s.body}>
-                  Sessions are stored on this device in plain text. Avoid sensitive data. Local tools
-                  work without a model. This edition keeps your conversations on this device.
+                  Sessions are stored on this device in plain text. Avoid sensitive data. Local
+                  tools work without a model. This edition keeps your conversations on this device.
                 </Text>
                 <Button
                   label="Source and setup ↗"
@@ -258,18 +293,26 @@ export default function App() {
                 {!active && (
                   <>
                     <View
-                      style={{ alignItems: 'center', gap: 10, paddingVertical: height < 650 ? 10 : 46 }}
+                      style={{
+                        alignItems: 'center',
+                        gap: 10,
+                        paddingVertical: height < 650 ? 8 : 38,
+                      }}
                     >
                       <Bird size={48} color={blue} />
                       <Text
                         style={[
                           s.title,
-                          { fontFamily: 'Georgia', fontWeight: '400', textAlign: 'center' },
+                          {
+                            fontFamily: 'Georgia',
+                            fontWeight: '400',
+                            textAlign: 'center',
+                          },
                         ]}
                       >
                         How can I help?
                       </Text>
-                      <Text style={s.body}>Three tools, all on this device</Text>
+                      <Text style={s.body}>Private, on-device tools</Text>
                     </View>
                     {examples.map(([title, input], i) => (
                       <Button key={title} label={title} onPress={() => edit(input)}>
@@ -291,15 +334,34 @@ export default function App() {
                     key={i}
                     style={[
                       s.bubble,
-                      m.role === 'user' && { backgroundColor: blue, alignSelf: 'flex-end' },
+                      m.role === 'user'
+                        ? {
+                            backgroundColor: theme.accentSoft,
+                            alignSelf: 'flex-end',
+                          }
+                        : {
+                            backgroundColor: 'transparent',
+                            paddingHorizontal: 4,
+                          },
                     ]}
                   >
-                    <Text
-                      selectable
-                      style={{ fontSize: 16, lineHeight: 23, color: m.role === 'user' ? 'white' : ink }}
-                    >
-                      {m.content}
-                    </Text>
+                    {m.role === 'user' ? (
+                      <Text selectable style={{ fontSize: 16, lineHeight: 23, color: ink }}>
+                        {m.content}
+                      </Text>
+                    ) : (
+                      <View style={{ gap: 8 }}>
+                        <View style={s.row}>
+                          <Bird size={15} color={blue} />
+                          <Text style={s.status}>Local tool</Text>
+                        </View>
+                        <Markdown
+                          text={m.content.replaceAll('\n', '  \n')}
+                          theme={theme}
+                          size={16}
+                        />
+                      </View>
+                    )}
                   </View>
                 ))}
                 {bill && (
@@ -312,6 +374,7 @@ export default function App() {
                           <Button
                             key={n}
                             label={n + ' ' + (n === 1 ? 'person' : 'people')}
+                            disabled={busy || !!draft.trim()}
                             onPress={() => send('What about ' + n + '?')}
                           />
                         ))}
@@ -322,16 +385,13 @@ export default function App() {
               </>
             ) : (
               <>
-                {tab === 'Inbox' && (
-                  <View style={{ height: 138, borderRadius: 21, overflow: 'hidden' }}>
-                    <Coast />
-                  </View>
-                )}
                 {threads.length > 0 && (
                   <TextInput
                     style={s.input}
                     value={filter}
                     placeholder="Search chats"
+                    placeholderTextColor={theme.fgSecondary}
+                    accessibilityLabel="Search chats"
                     onChangeText={find}
                   />
                 )}
@@ -377,15 +437,13 @@ export default function App() {
                           { paddingVertical: 7, opacity: pressed ? 0.5 : 1 },
                         ]}
                       >
-                        <View
-                          style={[s.symbol, { backgroundColor: ['#dfeeff', '#def4e8', '#ffefda'][i] }]}
-                        >
+                        <View style={[s.symbol, { backgroundColor: theme.accentSoft }]}>
                           {i === 0 ? (
                             <Check color={blue} />
                           ) : i === 1 ? (
-                            <Inbox color="#087452" />
+                            <Inbox color={blue} />
                           ) : (
-                            <SquarePen color="#a25400" />
+                            <SquarePen color={blue} />
                           )}
                         </View>
                         <Text style={[s.name, { flex: 1, fontSize: 16 }]}>{title}</Text>
@@ -394,7 +452,15 @@ export default function App() {
                     ))}
                     <Button primary label="New chat" onPress={() => open('Chat')}>
                       <Plus color="white" size={21} />
-                      <Text style={{ fontWeight: '600', fontSize: 16, color: 'white' }}>New chat</Text>
+                      <Text
+                        style={{
+                          fontWeight: '600',
+                          fontSize: 16,
+                          color: 'white',
+                        }}
+                      >
+                        New chat
+                      </Text>
                     </Button>
                   </>
                 )}
@@ -407,9 +473,7 @@ export default function App() {
             )}
           </ScrollView>
           {chat ? (
-            <View
-              style={[s.row, { margin: 14, backgroundColor: '#f2efe9', borderRadius: 24, padding: 7 }]}
-            >
+            <Glass style={[s.row, { margin: 14, borderRadius: 27, padding: 5 }]}>
               <TextInput
                 multiline
                 onKeyPress={
@@ -431,6 +495,8 @@ export default function App() {
                 editable={!busy}
                 maxLength={12000}
                 placeholder="Message Tern"
+                placeholderTextColor={theme.fgSecondary}
+                accessibilityLabel="Message Tern"
                 onChangeText={edit}
                 style={{
                   flex: 1,
@@ -449,14 +515,14 @@ export default function App() {
               >
                 {busy ? <Square color="white" size={18} /> : <ArrowUp color="white" size={21} />}
               </Button>
-            </View>
+            </Glass>
           ) : (
             <View
               style={[
                 s.row,
                 {
                   justifyContent: 'space-around',
-                  borderTopColor: '#e7e3d9',
+                  borderTopColor: theme.lineSecondary,
                   borderTopWidth: 1,
                   paddingVertical: 8,
                 },
@@ -488,37 +554,60 @@ export default function App() {
     </SafeAreaProvider>
   )
 }
-const s = StyleSheet.create({
-  stage: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'white',
-  },
-  shell: { width: '100%', height: '100%', maxWidth: 550, backgroundColor: 'white', overflow: 'hidden' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 11 },
-  title: { color: ink, fontSize: 35, fontWeight: '700', letterSpacing: -1.2 },
-  name: { fontSize: 17, fontWeight: '600', color: ink },
-  body: { color: grey, fontSize: 15, lineHeight: 22 },
-  btn: {
-    minWidth: 44,
-    minHeight: 44,
-    padding: 7,
-    justifyContent: 'center',
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 5,
-  },
-  primary: { backgroundColor: blue, borderRadius: 24, padding: 12 },
-  symbol: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 14 },
-  status: { color: blue, fontSize: 13 },
-  input: { backgroundColor: '#f5f1eb', borderRadius: 14, fontSize: 16, padding: 12, color: ink },
-  bubble: {
-    padding: 15,
-    borderRadius: 19,
-    maxWidth: '95%',
-    backgroundColor: '#f2efe9',
-    alignSelf: 'flex-start',
-  },
-})
+function styles(theme: Theme) {
+  const ink = theme.fg,
+    grey = theme.fgSecondary,
+    blue = theme.accentFg
+  return StyleSheet.create({
+    stage: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: theme.bg,
+    },
+    shell: {
+      width: '100%',
+      height: '100%',
+      maxWidth: 550,
+      backgroundColor: theme.bg,
+      overflow: 'hidden',
+    },
+    row: { flexDirection: 'row', alignItems: 'center', gap: 11 },
+    title: { color: ink, fontSize: 35, fontWeight: '700', letterSpacing: -1.2 },
+    name: { fontSize: 17, fontWeight: '600', color: ink },
+    body: { color: grey, fontSize: 15, lineHeight: 22 },
+    btn: {
+      minWidth: 44,
+      minHeight: 44,
+      padding: 7,
+      justifyContent: 'center',
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: 5,
+    },
+    primary: { backgroundColor: '#b44f2a', borderRadius: 24, padding: 12 },
+    symbol: {
+      width: 42,
+      height: 42,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: 14,
+    },
+    status: { color: blue, fontSize: 13 },
+    input: {
+      backgroundColor: theme.secondary,
+      borderRadius: 14,
+      fontSize: 16,
+      padding: 12,
+      color: ink,
+    },
+    bubble: {
+      padding: 15,
+      borderRadius: 19,
+      maxWidth: '95%',
+      backgroundColor: theme.elevated,
+      alignSelf: 'flex-start',
+    },
+  })
+}

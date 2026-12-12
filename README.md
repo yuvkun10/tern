@@ -34,7 +34,7 @@ The app uses system navigation, glass controls, SF Symbols, the software keyboar
 
 ## Standalone web and Android tools
 
-Run `npm run web` or `npx expo run:android`. The portable React Native client supports the bill splitter, list formatting, Melbourne time, search and pinned conversations. It stores chat history in local AsyncStorage. General model responses are limited to iOS. Avoid sensitive inputs in browser demos.
+The web build imports OpenBot’s theme, Glass, and Markdown views from the mobile workspace. Install its dependencies first via `(cd openbot && bun install --frozen-lockfile)`, then run `npm ci` here. Run `npm run web` or `npx expo run:android`. The portable React Native client supports the bill splitter, list formatting, Melbourne time, search and pinned conversations. It stores chat history in local AsyncStorage. General model responses are limited to iOS. Avoid sensitive inputs in browser demos.
 
 ## Development
 
