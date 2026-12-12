@@ -1,0 +1,38 @@
+{
+  "name": "@openbot/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./index.html": "./index.html"
+  },
+  "scripts": {
+    "test": "bun test --pass-with-no-tests"
+  },
+  "dependencies": {
+    "@effect/atom-react": "catalog:",
+    "@novnc/novnc": "catalog:",
+    "@openbot/app-model": "workspace:*",
+    "@openbot/client": "workspace:*",
+    "@openbot/contracts": "workspace:*",
+    "@openbot/ui": "workspace:*",
+    "@xterm/addon-fit": "catalog:",
+    "@xterm/xterm": "catalog:",
+    "effect": "catalog:",
+    "lucide-react": "catalog:",
+    "qrcode": "1.5.4",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/platform-bun": "catalog:",
+    "@openbot/tsconfig": "workspace:*",
+    "@types/qrcode": "1.5.6",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "bun-plugin-tailwind": "catalog:",
+    "playwright-core": "catalog:",
+    "tailwindcss": "catalog:"
+  }
+}
