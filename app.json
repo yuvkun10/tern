@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "Tern",
+    "slug": "tern",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "me.yuvkun.tern",
+      "supportsTablet": true,
+      "deploymentTarget": "27.0"
+    },
+    "android": {
+      "package": "me.yuvkun.tern"
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}

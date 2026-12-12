@@ -1,0 +1,456 @@
+import React, { useState, useEffect, useRef } from 'react'
+import {
+  Text,
+  View,
+  TextInput,
+  Pressable,
+  ScrollView,
+  Platform,
+  StyleSheet,
+  useWindowDimensions,
+  KeyboardAvoidingView,
+  Linking,
+  ActivityIndicator,
+} from 'react-native'
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import {
+  ArrowUp,
+  ArrowLeft,
+  ArrowUpRight,
+  Plus,
+  Pin,
+  Feather,
+  Settings2,
+  Inbox,
+  SquarePen,
+  Check,
+  Square,
+  ChevronRight,
+} from 'lucide-react-native'
+import { Coast } from '../components/Coast'
+import { ask, examples, type Thread, type Line } from '../lib/agent'
+const web = Platform.OS === 'web',
+  blue = '#155fd6',
+  ink = '#12243d',
+  grey = '#596c84'
+const key = 'tern-threads-v1'
+function Button({
+  label,
+  onPress,
+  children,
+  primary = false,
+  disabled = false,
+}: {
+  label: string
+  onPress: () => void
+  children?: React.ReactNode
+  primary?: boolean
+  disabled?: boolean
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        s.btn,
+        primary && s.primary,
+        { opacity: disabled ? 0.5 : pressed ? 0.65 : 1 },
+      ]}
+    >
+      {children || <Text style={[s.name, { color: primary ? 'white' : blue }]}>{label}</Text>}
+    </Pressable>
+  )
+}
+export default function App() {
+  const { width, height } = useWindowDimensions(),
+    wide = web && width >= 840 && height > 620
+  const [threads, set] = useState<Thread[]>([]),
+    [ready, loaded] = useState(false),
+    [id, select] = useState(''),
+    [tab, view] = useState('Inbox'),
+    [draft, edit] = useState(''),
+    [filter, find] = useState(''),
+    [err, error] = useState(''),
+    [busy, wait] = useState(false)
+  const active = threads.find((t) => t.id === id),
+    list = useRef<import('react-native').ScrollViewInstance>(null),
+    stop = useRef<AbortController | null>(null)
+  const writes = useRef(Promise.resolve())
+  useEffect(() => {
+    AsyncStorage.getItem(key)
+      .then((data) => {
+        if (data) set(JSON.parse(data))
+        loaded(true)
+      })
+      .catch(() => error('Saved history could not be opened.'))
+  }, [])
+  useEffect(() => {
+    if (ready)
+      writes.current = writes.current
+        .then(() => AsyncStorage.setItem(key, JSON.stringify(threads)))
+        .catch(() => error('Could not save to this device.'))
+  }, [ready, threads])
+  function open(next: string, item?: Thread, input = '') {
+    view(next)
+    select(item?.id || '')
+    edit(input)
+    error('')
+    list.current?.scrollTo({ y: 0, animated: false })
+  }
+  function pin(t: Thread) {
+    set(threads.map((x) => (t.id === x.id ? { ...x, pinned: !x.pinned } : x)))
+  }
+  async function send() {
+    const message = draft.trim()
+    if (!message || busy || !ready) return
+    const mode = 'offline'
+    const lines: Line[] = [...(active?.lines || []), { role: 'user', content: message }]
+    const controller = new AbortController()
+    stop.current = controller
+    wait(true)
+    error('')
+    const timeout = setTimeout(() => controller.abort(), 120000)
+    try {
+      const content = await ask(lines, controller.signal)
+      const item: Thread = {
+        id: id || String(Date.now()),
+        title:
+          active?.title ||
+          examples.find((x) => x[1] === message)?.[0] ||
+          message.split('\n')[0].slice(0, 52),
+        pinned: active?.pinned || false,
+        updated: Date.now(),
+        lines: [...lines, { role: 'assistant', content }],
+        mode,
+      }
+      set((prev) => [item, ...prev.filter((t) => t.id !== id)])
+      select(item.id)
+      edit('')
+    } catch (e) {
+      error(controller.signal.aborted ? 'Stopped.' : e instanceof Error ? e.message : 'Request failed.')
+    } finally {
+      clearTimeout(timeout)
+      wait(false)
+      stop.current = null
+    }
+  }
+  const matches = threads
+    .filter(
+      (t) => (tab !== 'Pinned' || t.pinned) && t.title.toLowerCase().includes(filter.toLowerCase()),
+    )
+    .sort((a, b) => Number(b.pinned) - Number(a.pinned))
+  const chat = tab === 'Chat'
+  return (
+    <SafeAreaProvider>
+      <SafeAreaView style={[s.stage, wide && { backgroundColor: '#0a2755' }]}>
+        {wide && (
+          <View style={{ width: '43%', maxWidth: 530, paddingRight: 50 }}>
+            <Feather color="#b4dbff" size={50} />
+            <Text style={{ fontSize: 87, fontWeight: '700', letterSpacing: -5, color: 'white' }}>
+              Tern
+            </Text>
+            <Text
+              style={{
+                color: '#baddff',
+                fontSize: 27,
+                lineHeight: 36,
+                letterSpacing: -0.65,
+                marginVertical: 15,
+              }}
+            >
+              A personal assistant{'\n'}for iPhone.
+            </Text>
+            <Text style={{ color: '#ccdef4', fontSize: 17, lineHeight: 26, maxWidth: 365 }}>
+              Split a bill, plan your week or check Melbourne time. Tern uses Apple’s on-device model for
+              conversations on supported iPhones.
+            </Text>
+            <Pressable
+              accessibilityRole="link"
+              onPress={() => Linking.openURL('https://github.com/yuvkun10/tern')}
+              style={[s.row, { marginTop: 30 }]}
+            >
+              <Text style={{ color: 'white', fontSize: 17 }}>Get the source</Text>
+              <ArrowUpRight color="white" size={18} />
+            </Pressable>
+          </View>
+        )}
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          style={[
+            s.shell,
+            wide && {
+              height: Math.min(810, height - 60),
+              borderRadius: 40,
+              borderWidth: 7,
+              borderColor: '#041833',
+              width: 398,
+            },
+          ]}
+        >
+          <View
+            style={[
+              s.row,
+              { justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 10 },
+            ]}
+          >
+            {chat ? (
+              <Button label="Back" disabled={busy} onPress={() => open('Inbox')}>
+                <ArrowLeft color={ink} />
+              </Button>
+            ) : (
+              <Feather size={24} color={blue} />
+            )}
+            <Text numberOfLines={1} style={[s.name, { flex: 1 }]}>
+              {chat ? active?.title || 'New chat' : 'Tern'}
+            </Text>
+            {chat && active ? (
+              <Button label="Pin chat" onPress={() => pin(active)}>
+                <Pin color={blue} fill={active.pinned ? blue : 'transparent'} size={20} />
+              </Button>
+            ) : (
+              <Text style={s.status}>● Local tools</Text>
+            )}
+          </View>
+          <ScrollView
+            ref={list}
+            keyboardShouldPersistTaps="handled"
+            onContentSizeChange={() => chat && list.current?.scrollToEnd({ animated: false })}
+            contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 16, gap: 13 }}
+          >
+            {!chat && <Text style={s.title}>{tab}</Text>}
+            {tab === 'Settings' ? (
+              <>
+                <Text style={s.name}>Tern tools</Text>
+                <Text style={s.body}>
+                  Try “Split $84.50 between 3 people” or “Time in Melbourne”. Use the iOS 27 app for
+                  on-device generation with Apple Intelligence.
+                </Text>
+                <Text style={s.name}>Local storage</Text>
+                <Text style={s.body}>
+                  Sessions are stored on this device in plain text. Avoid sensitive data. Local tools
+                  work without a model. This edition keeps your conversations on this device.
+                </Text>
+                <Button
+                  label="Source and setup ↗"
+                  onPress={() => Linking.openURL('https://github.com/yuvkun10/tern')}
+                />
+              </>
+            ) : chat ? (
+              <>
+                {!active && (
+                  <>
+                    <Text style={s.title}>How can I help?</Text>
+                    <Text style={s.body}>Try a tool below or write a note to organise.</Text>
+                    {examples.map(([title, input]) => (
+                      <Button key={title} label={title} onPress={() => edit(input)} />
+                    ))}
+                  </>
+                )}
+                {active?.lines.map((m, i) => (
+                  <View
+                    key={i}
+                    style={[
+                      s.bubble,
+                      m.role === 'user' && { backgroundColor: blue, alignSelf: 'flex-end' },
+                    ]}
+                  >
+                    <Text
+                      selectable
+                      style={{ fontSize: 16, lineHeight: 23, color: m.role === 'user' ? 'white' : ink }}
+                    >
+                      {m.content}
+                    </Text>
+                  </View>
+                ))}
+                {busy && <ActivityIndicator color={blue} />}
+              </>
+            ) : (
+              <>
+                {tab === 'Inbox' && (
+                  <View style={{ height: 138, borderRadius: 21, overflow: 'hidden' }}>
+                    <Coast />
+                  </View>
+                )}
+                {threads.length > 0 && (
+                  <TextInput
+                    style={s.input}
+                    value={filter}
+                    placeholder="Search chats"
+                    onChangeText={find}
+                  />
+                )}
+                {matches.map((t) => (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t.title}
+                    key={t.id}
+                    style={s.row}
+                    onPress={() => open('Chat', t)}
+                  >
+                    <Inbox size={20} color={blue} />
+                    <View style={{ flex: 1 }}>
+                      <Text numberOfLines={1} style={s.name}>
+                        {t.title}
+                      </Text>
+                      <Text style={s.body}>
+                        On device · {new Date(t.updated).toLocaleDateString('en-AU')}
+                      </Text>
+                    </View>
+                    {t.pinned && <Pin fill={blue} color={blue} size={17} />}
+                    <ChevronRight color={grey} size={18} />
+                  </Pressable>
+                ))}
+                {!matches.length && (tab === 'Pinned' || threads.length > 0) && (
+                  <Text style={s.body}>
+                    {tab === 'Pinned'
+                      ? 'Use the pin inside a session to keep it here.'
+                      : 'No matching sessions.'}
+                  </Text>
+                )}
+                {tab === 'Inbox' && (
+                  <>
+                    <Text style={s.name}>Try a tool</Text>
+                    {examples.map(([title, body], i) => (
+                      <Pressable
+                        key={title}
+                        accessibilityRole="button"
+                        accessibilityLabel={title}
+                        onPress={() => open('Chat', undefined, body)}
+                        style={({ pressed }) => [
+                          s.row,
+                          { paddingVertical: 7, opacity: pressed ? 0.5 : 1 },
+                        ]}
+                      >
+                        <View
+                          style={[s.symbol, { backgroundColor: ['#dfeeff', '#def4e8', '#ffefda'][i] }]}
+                        >
+                          {i === 0 ? (
+                            <Check color={blue} />
+                          ) : i === 1 ? (
+                            <Inbox color="#087452" />
+                          ) : (
+                            <SquarePen color="#a25400" />
+                          )}
+                        </View>
+                        <Text style={[s.name, { flex: 1, fontSize: 16 }]}>{title}</Text>
+                        <ChevronRight color={grey} size={19} />
+                      </Pressable>
+                    ))}
+                    <Button primary label="New chat" onPress={() => open('Chat')}>
+                      <Plus color="white" size={21} />
+                      <Text style={{ fontWeight: '600', fontSize: 16, color: 'white' }}>New chat</Text>
+                    </Button>
+                  </>
+                )}
+              </>
+            )}
+            {!!err && (
+              <Text accessibilityRole="alert" style={{ color: '#b33933' }}>
+                {err}
+              </Text>
+            )}
+          </ScrollView>
+          {chat ? (
+            <View
+              style={[s.row, { margin: 14, backgroundColor: '#eef4fb', borderRadius: 24, padding: 7 }]}
+            >
+              <TextInput
+                multiline
+                value={draft}
+                editable={!busy}
+                maxLength={12000}
+                placeholder="Message Tern"
+                onChangeText={edit}
+                style={{
+                  flex: 1,
+                  padding: 10,
+                  fontSize: 16,
+                  lineHeight: 23,
+                  color: ink,
+                  maxHeight: 180,
+                }}
+              />
+              <Button
+                primary
+                label={busy ? 'Stop' : 'Send'}
+                disabled={!busy && (!ready || !draft.trim())}
+                onPress={() => (busy ? stop.current?.abort() : send())}
+              >
+                {busy ? <Square color="white" size={18} /> : <ArrowUp color="white" size={21} />}
+              </Button>
+            </View>
+          ) : (
+            <View
+              style={[
+                s.row,
+                {
+                  justifyContent: 'space-around',
+                  borderTopColor: '#e2ebf4',
+                  borderTopWidth: 1,
+                  paddingVertical: 8,
+                },
+              ]}
+            >
+              {['Inbox', 'Pinned', 'Settings'].map((name, i) => {
+                const Icon = [Inbox, Pin, Settings2][i]
+                const color = tab === name ? blue : grey
+                return (
+                  <Button
+                    key={name}
+                    label={name}
+                    onPress={() => {
+                      find('')
+                      open(name)
+                    }}
+                  >
+                    <View style={{ alignItems: 'center', gap: 4 }}>
+                      <Icon size={21} color={color} />
+                      <Text style={{ color, fontSize: 12 }}>{name}</Text>
+                    </View>
+                  </Button>
+                )
+              })}
+            </View>
+          )}
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </SafeAreaProvider>
+  )
+}
+const s = StyleSheet.create({
+  stage: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'white',
+  },
+  shell: { width: '100%', height: '100%', maxWidth: 550, backgroundColor: 'white', overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 11 },
+  title: { color: ink, fontSize: 35, fontWeight: '700', letterSpacing: -1.2 },
+  name: { fontSize: 17, fontWeight: '600', color: ink },
+  body: { color: grey, fontSize: 15, lineHeight: 22 },
+  btn: {
+    minWidth: 44,
+    minHeight: 44,
+    padding: 7,
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 5,
+  },
+  primary: { backgroundColor: blue, borderRadius: 24, padding: 12 },
+  symbol: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 14 },
+  status: { color: blue, fontSize: 13 },
+  input: { backgroundColor: '#f0f5fb', borderRadius: 14, fontSize: 16, padding: 12, color: ink },
+  bubble: {
+    padding: 15,
+    borderRadius: 19,
+    maxWidth: '95%',
+    backgroundColor: '#eef4fb',
+    alignSelf: 'flex-start',
+  },
+})
