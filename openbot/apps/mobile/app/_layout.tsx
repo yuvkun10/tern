@@ -4,7 +4,7 @@ import "../src/polyfills.ts"
 import { Stack } from "expo-router"
 import { StatusBar } from "expo-status-bar"
 import type { ReactNode } from "react"
-import { View } from "react-native"
+import { Platform, View } from "react-native"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
 import { SafeAreaProvider } from "react-native-safe-area-context"
 import { ClientProvider, SessionProvider, useSession } from "../src/runtime.tsx"
@@ -28,12 +28,12 @@ function Root(): ReactNode {
   if (connection === undefined) return <View style={{ flex: 1, backgroundColor: theme.bg }} />
   const stack = (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.bg } }}>
-      <Stack.Protected guard={connection !== null}>
+      <Stack.Protected guard={connection !== null || Platform.OS === "web"}>
         <Stack.Screen name="index" />
         <Stack.Screen name="chat" />
         <Stack.Screen name="web" options={{ presentation: "modal", headerShown: true, title: "" }} />
       </Stack.Protected>
-      <Stack.Protected guard={connection === null}>
+      <Stack.Protected guard={connection === null && Platform.OS !== "web"}>
         <Stack.Screen name="connect" />
       </Stack.Protected>
     </Stack>

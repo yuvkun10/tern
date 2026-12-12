@@ -2,7 +2,7 @@
 
 An Expo client for a personal bot server with an independent on-device assistant for iOS 27.
 
-[Try the tools on the web](https://yuvkun.me/tern/index.html) · [Watch the iOS simulator recording](https://yuvkun.me/media/tern.mp4)
+[Try chat on the web](https://yuvkun.me/tern/index.html) · [Watch the iOS simulator recording](https://yuvkun.me/media/tern.mp4)
 
 ![Tern running on an iPhone simulator](preview.jpg)
 
@@ -32,9 +32,11 @@ Use Node 24 or 26, CocoaPods, Xcode 27 and a compatible iOS 27 runtime. Run `npm
 
 The app uses system navigation, glass controls, SF Symbols, the software keyboard and system text sizing. No agent server or account is required. On iOS, history is kept in an app-local file using complete file protection. Chats are not synced by Tern. The mobile assistant cannot send messages or act on other apps.
 
-## Standalone web and Android tools
+## Expo web client
 
-The web build imports OpenBot’s theme, Glass, and Markdown views from the mobile workspace. Install its dependencies first via `(cd openbot && bun install --frozen-lockfile)`, then run `npm ci` here. Run `npm run web` or `npx expo run:android`. The portable React Native client supports the bill splitter, list formatting, Melbourne time, search and pinned conversations. It stores chat history in local AsyncStorage. General model responses are limited to iOS. Avoid sensitive inputs in browser demos.
+From this checkout run `(cd openbot && bun install --frozen-lockfile)`, then `npm ci` and `npm run build`. Serve `dist/web` at `/tern/` using HTTPS or localhost. The web entry in `openbot/apps/mobile/app/index.web.tsx` uses the mobile Expo Router, shared OpenBot views and Tern chat. The first open-ended question offers a verified 429 MB [Qwen2.5 0.5B model](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) download. Inference runs on this device via wllama. Browser history is stored locally. Bill splitting and list formatting work without downloading the model.
+
+Use Settings to open your own server workspace directly. Sign in at that origin. The public site does not take pairing credentials or host a shared bot server. Native iPhone pairing uses the connection screen and keychain.
 
 ## Development
 

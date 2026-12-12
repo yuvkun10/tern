@@ -9,4 +9,4 @@ const scope = globalThis as { crypto?: CryptoGlobal }
 const crypto: CryptoGlobal = scope.crypto ?? {}
 crypto.getRandomValues ??= getRandomValues
 crypto.randomUUID ??= randomUUID
-scope.crypto = crypto
+if (!scope.crypto) scope.crypto = crypto

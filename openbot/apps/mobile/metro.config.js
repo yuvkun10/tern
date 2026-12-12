@@ -7,10 +7,15 @@ const path = require("node:path")
 const projectRoot = __dirname
 const config = getDefaultConfig(projectRoot)
 
+// The browser chat and iOS app share the workspace. Resolve all React Native
+// imports through the same renderer, including those of the standalone tools.
+const ternRoot = path.resolve(projectRoot, "../../..")
+config.watchFolders = [...new Set([...(config.watchFolders ?? []), ternRoot])]
 const fromApp = path.join(projectRoot, "package.json")
 const upstream = config.resolver.resolveRequest
 config.resolver.resolveRequest = (context, moduleName, platform) => {
   if (
+    /^(react-native|react-native-web|react-native-svg|react-native-safe-area-context|expo|expo-modules-core)(\/|$)/.test(moduleName) ||
     moduleName === "react" ||
     moduleName.startsWith("react/") ||
     moduleName === "react-dom" ||
